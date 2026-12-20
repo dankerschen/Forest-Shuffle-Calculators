@@ -12,7 +12,7 @@ GOOGLE_CLIENT_ID = "REPLACE_ME.apps.googleusercontent.com"
 [[d1_databases]]
 binding = "DB"
 database_name = "forest-shuffle"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "56598d37-0136-4a34-ad62-a9a80e72072b"
 migrations_dir = "migrations"
 
 # Secret, set once with:  npx wrangler secret put SESSION_SECRET   (any long random string)
