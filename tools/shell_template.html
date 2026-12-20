@@ -211,9 +211,9 @@ function onMsg(m){
  if(m.t==='ended'){endLocal(true);return}
  if(m.t!=='state')return;
  const first=!L.got,init=!L.everGot;L.got=true;L.everGot=true;L.offline=false;L.tries=0;
- const prevIds=L.remote?L.remote.players.map(p=>p.id).filter(Boolean):[];
  L.remote=m.session;L.claims=m.claims||{};
- {const now=new Set(L.remote.players.map(p=>p.id).filter(Boolean));L.gone=(L.gone||[]).concat(prevIds.filter(id=>!now.has(id)))}   // players removed by someone else
+ if(L.rmSeen===undefined)L.rmSeen=m.removed?m.removed.n:0;   // removals by guests, in order: the host's own list follows them
+ if(m.removed&&m.removed.n>L.rmSeen){if(m.removed.n===L.rmSeen+1)(L.pendRm=L.pendRm||[]).push(m.removed.i);L.rmSeen=m.removed.n}
 L.online=m.online||1;if(m.you)L.host=m.you.host;
  if(first&&!L.game){L.game=m.game}
  if(first&&!init)L.lastStr=null;   // reconnected: compare again, so edits made while offline are sent
@@ -262,9 +262,10 @@ function sendChanges(o){
 function applyRemote(loc){
  const h=hook(L.game);if(!h)return;
  let out;
- if(L.host){out=clone(loc);out.players.forEach((p,i)=>{if(!sendable(i)&&L.remote.players[i])out.players[i]=clone(L.remote.players[i])});
+ if(L.host){out=clone(loc);while(L.pendRm&&L.pendRm.length){const r=L.pendRm.shift();if(out.players.length>1&&r<out.players.length)out.players.splice(r,1)}
+  out.players.forEach((p,i)=>{if(!sendable(i)&&L.remote.players[i])out.players[i]=clone(L.remote.players[i])});
   L.remote.players.forEach((p,i)=>{const k=p.id||('#'+i);if(!L.seen[k]&&i>=out.players.length){out.players.push(clone(p))}L.seen[k]=1});
-  if(L.gone&&L.gone.length){const g=new Set(L.gone);L.gone=[];if(out.players.length>1)out.players=out.players.filter(p=>!(p.id&&g.has(p.id)))}}
+  }
  else{out=clone(L.remote);DEV[L.game].forEach(k=>{if(k in loc)out[k]=loc[k]});
   mine().forEach(i=>{if(loc.players&&loc.players[i]&&out.players[i])out.players[i]=loc.players[i]})}
  L.dirty=false;

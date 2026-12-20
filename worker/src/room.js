@@ -33,7 +33,7 @@ export class Room {
     return new Response('Not found', { status: 404 });
   }
 
-  snapshot() { const r = this.room; return { t: 'state', game: r.game, session: r.session, claims: r.claims, rev: r.rev, online: this.ctx.getWebSockets().filter((w) => (w.deserializeAttachment() || {}).cid).length }; }
+  snapshot() { const r = this.room; return { t: 'state', game: r.game, session: r.session, claims: r.claims, rev: r.rev, removed: r.removed || null, online: this.ctx.getWebSockets().filter((w) => (w.deserializeAttachment() || {}).cid).length }; }
   broadcast() { const m = JSON.stringify(this.snapshot()); for (const w of this.ctx.getWebSockets()) { try { if ((w.deserializeAttachment() || {}).cid) w.send(m); } catch { /* socket gone */ } } }
   err(ws, code) { try { ws.send(JSON.stringify({ t: 'error', code })); } catch { /* */ } }
 
@@ -86,15 +86,18 @@ export class Room {
       if (n <= 1) return this.err(ws, 'last');
       room.session = { ...room.session, players: room.session.players.filter((_, k) => k !== i) };
       const claims = {}; for (const [k, v] of Object.entries(room.claims)) { const j = Number(k); if (j < i) claims[j] = v; else if (j > i) claims[j - 1] = v; }
-      room.claims = claims; room.rev++;
+      room.claims = claims; room.removed = { i, n: ((room.removed && room.removed.n) || 0) + 1 }; room.rev++;
     } else if (m.t === 'meta') {
       if (!a.host) return this.err(ws, 'notyours');
       if (!okSession(m.session)) return this.err(ws, 'invalid');
       // seats keep their people when the host removes or reorders players: follow the player ids where there are some
       const oldP = room.session.players, newP = m.session.players, claims = {};
+      let gap = -1;   // players without ids: if exactly one was removed, find it where the lists first differ
+      if (oldP.every((p) => !p || !p.id) && newP.length === oldP.length - 1) { gap = newP.findIndex((p, j) => JSON.stringify(p) !== JSON.stringify(oldP[j])); if (gap < 0) gap = newP.length; }
       for (const [k, v] of Object.entries(room.claims)) {
         const id = oldP[Number(k)] && oldP[Number(k)].id;
-        const j = id ? newP.findIndex((p) => p && p.id === id) : (Number(k) < newP.length ? Number(k) : -1);
+        const n = Number(k);
+        const j = id ? newP.findIndex((p) => p && p.id === id) : gap >= 0 ? (n === gap ? -1 : n > gap ? n - 1 : n) : (n < newP.length ? n : -1);
         if (j >= 0) claims[j] = v;
       }
       room.session = m.session; room.claims = claims;

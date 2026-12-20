@@ -119,9 +119,9 @@ for (const game of ['forest', 'moor', 'smoky']) {
     assert.match(await gframe.evaluate(() => (document.getElementById('fs-ro-note') || {}).textContent || ''), /read only/);
     await gframe.evaluate((i) => __fsLive.focus(i), idx);
     await until(async () => (await inertNow()) === false, 'own seat editable again');
-    if (game !== 'smoky') {                                                                 // removing your own player (Smoky has no such button)
+    {                                                                                       // removing your own player
       const before = (await players(host.page, game)).length;
-      await gframe.evaluate((g) => { g === 'forest' ? document.getElementById('remove-player').click() : removePlayer(); }, game);
+      await gframe.evaluate((g) => { g === 'moor' ? removePlayer() : document.getElementById('remove-player').click(); }, game);
       await until(async () => (await players(host.page, game))?.length === before - 1 && !(await players(host.page, game)).includes('Cleopatra'), 'host sees the guest\'s player removed');
       await until(async () => !(await players(guest.page, game)).includes('Cleopatra'), 'guest copy stays removed');
       await guest.page.waitForTimeout(1200); assert.equal(await players(guest.page, game).then((a) => a.includes('Cleopatra')), false, 'it does not come back');

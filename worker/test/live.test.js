@@ -125,3 +125,14 @@ test('a guest removes their own player; seats shift and claims follow; the host 
   h2.send({ t: 'remove', i: 0 }); assert.equal((await h2.next((m) => m.t === 'error' && m.code === 'last')).code, 'last');
   for (const c of [host, g, h2]) c.ws.close();
 });
+
+test('players without ids (Smoky): the host removing one player keeps the other seats with their people', async () => {
+  const noId = (n) => ({ version: 1, players: Array.from({ length: n }, (_, i) => ({ name: 'Player ' + (i + 1), cave: i })) });
+  const { body } = await create('smoky', noId(3));
+  const host = await join(body.code, 'host-00001', body.hostToken), g = await join(body.code, 'guest-0001');
+  g.send({ t: 'claim', i: 2 }); await host.next((m) => m.t === 'state' && m.claims[2]);
+  const s = noId(3); s.players.splice(0, 1);
+  host.send({ t: 'meta', session: s });
+  const s2 = await host.next((m) => m.t === 'state' && m.session.players.length === 2); assert.deepEqual(s2.claims, { 1: 'guest-0001' });
+  host.ws.close(); g.ws.close();
+});
