@@ -101,6 +101,16 @@ The rebuild from a clean checkout was verified byte-identical to the last delive
   (EN/FR/DE), like the splash. It has a filter by game, per-player stats, delete, and JSON export and import.
 - The button and its three strings are translated through `i18n_ui.py`.
 
+## Sync backend (optional, `worker/`)
+
+- A Cloudflare Worker + D1 database in `worker/` (own `package.json`; not part of the page build). Google sign-in
+  (ID token checked against Google's keys, only the `sub` is stored), our own signed 30-day session token, and
+  `POST /sync` that merges game records in the `fs-history` format (last write by `savedAt` wins, deletion markers
+  for 90 days). Details and deploy steps: `worker/README.md`.
+- Tests: `cd worker && npm install && npm test` (Miniflare, 13 tests, no Cloudflare account needed).
+- Not built yet: the sign-in and sync UI in the scorer, live sessions (Durable Objects), deployment. Dan will reuse
+  his existing Google client; address on workers.dev.
+
 ## i18n (EN, FR, DE)
 
 - The engine keys text nodes by their English text and stores originals, so switching back to English is exact.
