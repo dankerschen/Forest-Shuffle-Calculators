@@ -89,7 +89,8 @@ test('the server never stores the key', async () => {
 test('sync needs a valid session token', async () => {
   assert.equal((await call('/sync', { method: 'POST', body: {} })).status, 401);
   assert.equal((await call('/sync', { method: 'POST', body: {}, token: 'v1.garbage.garbage' })).status, 401);
-  const tampered = (await login('user-t')).replace(/.$/, (c) => (c === 'A' ? 'B' : 'A'));
+  const good = await login('user-t'), cut = good.length - 6; // a middle character: the last one has unused bits and can be changed harmlessly
+  const tampered = good.slice(0, cut) + (good[cut] === 'A' ? 'B' : 'A') + good.slice(cut + 1);
   assert.equal((await call('/sync', { method: 'POST', body: {}, token: tampered })).status, 401);
   const old = await signSession({ SESSION_SECRET: SECRET }, 'user-old', Date.now() - 31 * 864e5);
   assert.equal((await call('/sync', { method: 'POST', body: {}, token: old })).status, 401, 'expired session');

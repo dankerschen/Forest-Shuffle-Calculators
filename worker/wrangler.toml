@@ -16,5 +16,14 @@ migrations_dir = "migrations"
 
 # Secret, set once with:  npx wrangler secret put SESSION_SECRET   (any long random string)
 
+# Live sessions: one Durable Object per 4-character code (SQLite-backed, available on the free plan).
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
 [triggers]
 crons = ["17 3 * * *"]   # daily: purge old deletion markers

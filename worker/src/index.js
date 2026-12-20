@@ -1,8 +1,11 @@
 // Forest Shuffle scorer: optional sync backend. The scorer works fully without it.
 import { withSecret, signSession, userFromRequest, normalizeKey, userIdFromKey, KEY_RE, SESSION_DAYS } from './auth.js';
+import { Room } from './room.js';
 import { sync, deleteAccount, purgeOldTombstones } from './games.js';
 
 const MAX_BODY = 512 * 1024;
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no O/0/I/1/L
+export { Room };
 
 function allowedOrigins(env) { return String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean); }
 function corsHeaders(request, env) {
@@ -35,7 +38,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url), path = url.pathname.replace(/\/+$/, '') || '/';
     try {
-      if (path !== '/') env = await withSecret(rawEnv);
+      if (path !== '/' && !path.startsWith('/live')) env = await withSecret(rawEnv);
       if (path === '/' && request.method === 'GET') return json({ ok: true, service: 'forest-shuffle-sync', v: 1 }, 200, cors);
 
       // Sign in with a recovery key. Without `create`, an unknown key is refused (so a typo cannot silently start an empty account).
@@ -53,6 +56,24 @@ export default {
           await env.DB.prepare('INSERT OR IGNORE INTO users (id, created_at) VALUES (?1, ?2)').bind(id, Date.now()).run();
         }
         return json({ token: await signSession(env, id), expiresInDays: SESSION_DAYS }, 200, cors);
+      }
+
+      // Live sessions: no account needed to create or join. The code is the only thing a guest needs.
+      if (path === '/live' && request.method === 'POST') {
+        const b = await readJson(request); if (b.error) return json({ error: b.error }, b.status, cors);
+        for (let n = 0; n < 8; n++) {
+          const code = Array.from(crypto.getRandomValues(new Uint8Array(4)), (x) => CODE_CHARS[x % CODE_CHARS.length]).join('');
+          const r = await env.ROOMS.get(env.ROOMS.idFromName(code)).fetch('https://room/init', { method: 'POST', body: JSON.stringify({ game: b.value.game, session: b.value.session }) });
+          if (r.status === 409) continue;
+          if (!r.ok) return json({ error: 'Invalid session' }, 400, cors);
+          return json({ code, ...(await r.json()) }, 200, cors);
+        }
+        return json({ error: 'Try again' }, 503, cors);
+      }
+      const lm = /^\/live\/([A-Za-z0-9]{4})$/.exec(path); if (lm) lm[1] = lm[1].toUpperCase();
+      if (lm && request.method === 'GET') {
+        if (request.headers.get('Upgrade') !== 'websocket') return json({ error: 'Expected a WebSocket' }, 426, cors);
+        return env.ROOMS.get(env.ROOMS.idFromName(lm[1])).fetch(request);
       }
 
       const userId = await userFromRequest(env, request);
