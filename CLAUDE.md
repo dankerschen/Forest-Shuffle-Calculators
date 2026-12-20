@@ -32,6 +32,7 @@ tools/
   pwa.py                   manifest, icons, sw.js and the shell patch (head links + registration). The cache name is a hash of
                            index.html. patch_shell runs AFTER the NEWTHEME block in build.py, which cuts up to the last
                            `</script></body></html>`.
+b4_history.py            game side of the local history: "Save game to history" button, injected into all three games
 b4_credits.py            footer credits and the Lookout PDF links (DOCS dict)
   i18n_build.py            merges the dictionaries and embeds i18n_engine.js per game
   i18n_engine.js           runtime translator (DOM text, attributes, regex rules, dialogs)
@@ -54,6 +55,8 @@ python3 tools/tests/t_names.py    # default player names follow the language (ta
 python3 tools/tests/t_smoky9.py   # the nine late Smoky cards against the German appendix examples
 python3 tools/tests/t_promos.py   # Forest promo cards: scoring, box toggle, German names
 python3 tools/tests/t_moor_dp04.py  # Dartmoor DP04 Lambs / Willow Ptarmigan
+python3 tools/tests/t_pwa.py      # manifest, icons, sw.js matches index.html, worker controls the page, offline reload works
+python3 tools/tests/t_history.py  # save from each game, update-not-duplicate, History screen, export/import, German
 python3 tools/tests/t_splash.py   # splash game chooser: shown, language, last played, deep links, phone + desktop
 python3 tools/tests/i18n_check.py forest|moor|smoky   # lists strings left untranslated in FR/DE
 ```
@@ -87,6 +90,16 @@ The rebuild from a clean checkout was verified byte-identical to the last delive
 - Build style: every patch is a string substitution through `once(t, old, new, label)` or
   `sub1(t, pattern, repl, label)`, which **assert exactly one match**. If an upstream base file changes,
   the build fails loudly instead of silently producing something wrong.
+
+## History (local only)
+
+- Each game saves a finished play with its own BG Stats payload (`payload()` in Forest, `bgPayload()` in Dartmoor and
+  Smoky), so the same rules apply: review box ticked, unique names. Records go to localStorage `fs-history` as
+  `{v:1,games:[{id,game,date,savedAt,location?,durationMin?,players:[{name,score,rank,winner}]}]}`. `id` is the
+  play's `sourcePlayId`, so saving again updates the record. A later cloud sync should reuse this format.
+- The History screen (`#history`, opened from the splash) lives in `shell_template.html` with its own text table `T`
+  (EN/FR/DE), like the splash. It has a filter by game, per-player stats, delete, and JSON export and import.
+- The button and its three strings are translated through `i18n_ui.py`.
 
 ## i18n (EN, FR, DE)
 
