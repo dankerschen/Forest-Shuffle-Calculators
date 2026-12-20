@@ -1,8 +1,9 @@
 # Forest Shuffle scorer: handover for Claude Code
 
 Owner: Dan Kerschen (dan@kerschen.lu), German teacher in Luxembourg. He plays Forest Shuffle and
-publishes this on **GitHub Pages**. The deliverable is ONE file, `index.html` (about 3.7 MB,
-fully self-contained, no external scripts, fonts or images). He writes in English; the page itself
+publishes this on **GitHub Pages**. The page is `index.html` (about 3.7 MB, fully self-contained, no external scripts, fonts or images).
+Since Dec 2026 it is also an installable, offline-capable app: the build writes `manifest.webmanifest`, `sw.js` and
+four icon PNGs next to it (`tools/pwa.py`). Dan lifted the one-file limit for that; the page itself stays one file. He writes in English; the page itself
 is English, French and German.
 
 ## What it is
@@ -13,7 +14,8 @@ Hard rules from Dan:
 - Each game keeps its own calculation. **Never mix calculations between games.**
 - All three share one layout, one look and one set of tools (language, rules notes, dark mode,
   session backup, BG Stats export).
-- Keep it one self-contained file. No CDN, no tracking, no server.
+- Keep the page self-contained. No CDN, no tracking. A server is allowed only as an OPTIONAL layer (planned: Cloudflare
+  Worker on workers.dev with Google sign-in, sync and live sessions); the app must keep working fully without it.
 
 ## Repo layout
 
@@ -27,7 +29,10 @@ tools/
   b4_common.py             shared CSS (CSS, LAYOUT_CSS, TOOLS_CSS) and shared JS (scroll-spy, click handler, home link)
   b4_forest.py b4_moor.py b4_smoky.py   per-game patches: hero, groups, nav, save notes, etc.
   b4_promos.py             Forest promo cards (box "Promos", hidden by default): data, rules, hints
-  b4_credits.py            footer credits and the Lookout PDF links (DOCS dict)
+  pwa.py                   manifest, icons, sw.js and the shell patch (head links + registration). The cache name is a hash of
+                           index.html. patch_shell runs AFTER the NEWTHEME block in build.py, which cuts up to the last
+                           `</script></body></html>`.
+b4_credits.py            footer credits and the Lookout PDF links (DOCS dict)
   i18n_build.py            merges the dictionaries and embeds i18n_engine.js per game
   i18n_engine.js           runtime translator (DOM text, attributes, regex rules, dialogs)
   i18n_ui.py  i18n_names.py  i18n_rules.py  moor_i18n.json   EN -> (FR, DE) data

@@ -73,6 +73,7 @@ pb.appendChild(w)})()</script>"""
     return t.replace('</body>',js+'</body>',1)
 f=addswitch(f,'forest');m=addswitch(m,'moor');s=addswitch(s,'smoky')
 shell=open(HERE+'shell_template.html',encoding='utf-8').read()
+exec(open(HERE+'pwa.py',encoding='utf-8').read())
 import re as _r
 if '<nav id="games"' in shell:
     shell=_r.sub(r'<nav id="games".*?</nav>\n?','',shell,count=1,flags=_r.S)
@@ -120,6 +121,7 @@ if "const dark=matchMedia('(prefers-color-scheme: dark)');" in shell:
     a_=shell.index("const dark=matchMedia('(prefers-color-scheme: dark)');");b_=shell.index('</script></body></html>')
     shell=shell[:a_]+NEWTHEME+shell[b_:]
 
+shell=patch_shell(shell)  # after the theme/lang patch above, which cuts everything up to the last </script></body></html>
 # splash tiles: small copies of the hero art (tools/art/splash_*.webp), embedded so the page stays self-contained
 import base64 as _b64
 for _g in ['forest','moor','smoky']:
@@ -128,5 +130,7 @@ for _g in ['forest','moor','smoky']:
 frames=''.join(f'<iframe id="f-{k}" title="{t}" srcdoc="{html.escape(v,quote=True)}" hidden></iframe>' for k,v,t in
  [('forest',f,'Forest Shuffle base game'),('moor',m,'Forest Shuffle Dartmoor'),('smoky',s,'Forest Shuffle Smoky Mountains')])
 a=shell.index('<iframe id="f-forest"');b=shell.rindex('</iframe>')+9
-open(HERE+'../index.html','w',encoding='utf-8').write(shell[:a]+frames+shell[b:])
+_out=shell[:a]+frames+shell[b:]
+open(HERE+'../index.html','w',encoding='utf-8').write(_out)
+write_pwa(_out)
 print('built',len(shell[:a]+frames+shell[b:]))

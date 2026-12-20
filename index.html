@@ -30,7 +30,7 @@ iframe{flex:1;width:100%;border:0;min-height:0}iframe[hidden]{display:none}
 .sp-game.last{border-color:var(--accent)}
 .sp-foot{max-width:1080px;margin:auto 0 0;padding-top:24px;font:400 12px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;text-align:center;opacity:.65}
 @media(prefers-reduced-motion:reduce){#splash,.sp-game{transition:none}.sp-game:hover{transform:none}}
-</style></head><body>
+</style><meta name="theme-color" content="#566b48"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Forest Shuffle"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body>
 <main id="splash" aria-labelledby="sp-title" hidden>
 <div class="sp-top"><div class="sp-lang" role="group" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="fr" lang="fr">FR</button><button type="button" data-l="de" lang="de">DE</button></div></div>
 <div class="sp-head"><p class="sp-eyebrow" data-t="eyebrow"></p><h1 id="sp-title" data-t="title"></h1><p data-t="prompt"></p></div>
@@ -3478,4 +3478,4 @@ function setLang(l,from){lang=l;root.lang=l;try{localStorage.setItem('fs-lang',l
 addEventListener('message',function(e){const d=e.data;if(!d||['en','fr','de'].indexOf(d.fsLang)<0)return;
  if(!G.some(k=>document.getElementById('f-'+k).contentWindow===e.source))return;if(d.fsLang!==lang)setLang(d.fsLang,e.source)});
 for(const k of G){const f=document.getElementById('f-'+k);f.addEventListener('load',function(){try{f.contentWindow.postMessage({fsLang:lang},'*')}catch(e){}})}
-</script></body></html>
+</script><script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script></body></html>
