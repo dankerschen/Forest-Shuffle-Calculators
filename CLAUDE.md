@@ -114,7 +114,8 @@ The rebuild from a clean checkout was verified byte-identical to the last delive
   exists only when `tools/sync_config.json` has an `apiUrl` (the build then writes `window.FS_SYNC`); otherwise it removes
   itself and the page behaves as before. Client state is in localStorage `fs-sync` (token, key, cursor, uploaded map,
   pending deletes). The key is kept on the device so the session renews quietly; "Show my key" reveals it again.
-- Not done: deployment (needs Dan's workers.dev address in `sync_config.json`, and the Worker deployed), live sessions
+- Deployed (Dec 2026): `https://forest-shuffle-calculators.dan-9d4.workers.dev`, built from `main` by Cloudflare Git (root directory `worker`, Worker name must equal `name` in `wrangler.toml`). `SESSION_SECRET` is optional: if missing or under 16 characters the Worker creates one in the D1 table `meta` (`withSecret` in `src/auth.js`); a dashboard secret was not seen by the Worker once. 500 responses include the reason, and the page shows the HTTP status. Dan works directly on `main` (no PRs).
+- Not done: live sessions
   (Durable Objects), IP rate limiting. D1 database id is already in `worker/wrangler.toml`.
 
 ## i18n (EN, FR, DE)

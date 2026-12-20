@@ -75,7 +75,9 @@ to the helper. Wait for my message that everything is ready before step 5, becau
 After a minute you should see "Success". The page shows your helper's address, like
 `https://forest-shuffle-calculators.something.workers.dev`. **Send me that address.**
 
-## Step 6. Give the helper its secret password (2 minutes)
+## Step 6. Optional: give the helper its own secret password (2 minutes)
+
+You can skip this step. If no secret is set, the helper makes a random one itself and keeps it in its database, and sign-in works. (In practice a secret added in the dashboard was not picked up on the first try, so this is the safer default.)
 
 The helper signs your logins with a secret password only it knows. It is not a password you will ever type.
 
