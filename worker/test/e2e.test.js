@@ -80,6 +80,21 @@ test('nothing is contacted until the person confirms the saved key', async () =>
   assert.equal(await d.page.evaluate(() => localStorage.getItem('fs-sync')), null, 'nothing stored after cancel'); await d.ctx.close();
 });
 
+test('"Save in password manager" submits a login form to nowhere, with the key as the password', async () => {
+  const d = await device(); await openHistory(d.page);
+  await d.page.click('#h-create'); await d.page.waitForSelector('#h-key');
+  const shown = (await d.page.innerText('#h-key')).trim();
+  await d.page.evaluate(() => { window.__sub = null; document.addEventListener('submit', (e) => { window.__sub = { id: e.target.id, user: e.target.username.value, pass: e.target.password.value, ac: e.target.password.autocomplete, target: e.target.target, action: e.target.getAttribute('action') }; }, true); });
+  await d.page.click('#h-pm'); await d.page.waitForTimeout(300);
+  const sub = await d.page.evaluate(() => window.__sub);
+  assert.deepEqual(sub, { id: 'h-pmform', user: 'Forest Shuffle sync key', pass: shown, ac: 'new-password', target: 'h-pmframe', action: 'about:blank' });
+  assert.match(await d.page.innerText('#h-sync'), /password manager .* should now offer to save it/);
+  assert.deepEqual(d.seen, [], 'nothing was sent anywhere');
+  assert.equal(await d.page.url().includes('about:blank'), false, 'the page itself did not navigate');
+  assert.equal((await d.page.innerText('#h-key')).trim(), shown, 'still showing the key');
+  assert.deepEqual(d.errs, []); await d.ctx.close();
+});
+
 test('two devices: create key, upload, enter key elsewhere, download, delete, sign out', async () => {
   const A = await device(), B = await device();
   await seed(A.page, [rec('g1'), rec('g2', 'moor')]);

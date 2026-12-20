@@ -199,7 +199,7 @@ const SK='fs-sync',ALPHA='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const S={
  en:{intro:'Keep your history on all your devices. You get a recovery key; the scorer works fine without syncing too.',privacy:'Stored online: an anonymous code made from your key, and your saved games. No e-mail address, no name.',
   create:'Create my sync key',have:'I already have a key',keyTitle:'Your recovery key',keyWarn:'This key is the only way to get your history on another device or after clearing this browser. Save it now: copy it, save it in your password manager or write it down. Nobody, including me, can recover it for you.',
-  copy:'Copy key',copied:'Key copied.',download:'Save as file',saved:'I have saved my key',cont:'Continue',cancel:'Cancel',back:'Back',enter:'Enter your recovery key',signIn:'Sign in',
+  copy:'Copy key',copied:'Key copied.',pm:'Save in password manager',pmTip:'Your password manager (1Password, iCloud Keychain, …) should now offer to save it. If it does not, tap “Copy key” and paste it into a new item.',download:'Save as file',saved:'I have saved my key',cont:'Continue',cancel:'Cancel',back:'Back',enter:'Enter your recovery key',signIn:'Sign in',
   notFound:'Key not found. Check for typing mistakes.',badKey:'That does not look like a recovery key (32 letters and digits).',failed:'Could not reach the sync server. Please try again.',closed:'New accounts are closed on this server.',
   signedIn:'Sync is on.',last:'Last sync',never:'not yet',syncNow:'Sync now',showKey:'Show my key',hideKey:'Hide my key',signOut:'Sign out',delAcc:'Delete my account and data',
   syncing:'Syncing…',done:(u,d,r)=>'Synced: '+u+' sent, '+d+' received'+(r?', '+r+' removed':'')+'.',offline:'Cannot reach the sync server. It will retry later.',
@@ -207,7 +207,7 @@ const S={
   file:'Forest Shuffle sync recovery key\n\nKeep this file private. Anyone with this key can read and change your synced history.\n\nKey: '},
  fr:{intro:'Gardez votre historique sur tous vos appareils. Vous recevez une clé de récupération ; le calculateur fonctionne aussi sans synchronisation.',privacy:'Stocké en ligne : un code anonyme dérivé de votre clé et vos parties enregistrées. Pas d’e-mail, pas de nom.',
   create:'Créer ma clé de synchronisation',have:'J’ai déjà une clé',keyTitle:'Votre clé de récupération',keyWarn:'Cette clé est le seul moyen de retrouver votre historique sur un autre appareil ou après avoir vidé ce navigateur. Enregistrez-la maintenant : copiez-la, gardez-la dans votre gestionnaire de mots de passe ou notez-la. Personne, moi compris, ne peut la récupérer pour vous.',
-  copy:'Copier la clé',copied:'Clé copiée.',download:'Enregistrer en fichier',saved:'J’ai enregistré ma clé',cont:'Continuer',cancel:'Annuler',back:'Retour',enter:'Saisissez votre clé de récupération',signIn:'Se connecter',
+  copy:'Copier la clé',copied:'Clé copiée.',pm:'Enregistrer dans le gestionnaire de mots de passe',pmTip:'Votre gestionnaire de mots de passe (1Password, Trousseau iCloud, …) devrait maintenant proposer de l’enregistrer. Sinon, touchez « Copier la clé » et collez-la dans un nouvel élément.',download:'Enregistrer en fichier',saved:'J’ai enregistré ma clé',cont:'Continuer',cancel:'Annuler',back:'Retour',enter:'Saisissez votre clé de récupération',signIn:'Se connecter',
   notFound:'Clé introuvable. Vérifiez les fautes de frappe.',badKey:'Ceci ne ressemble pas à une clé de récupération (32 lettres et chiffres).',failed:'Serveur de synchronisation injoignable. Veuillez réessayer.',closed:'Les nouveaux comptes sont fermés sur ce serveur.',
   signedIn:'La synchronisation est activée.',last:'Dernière synchro',never:'jamais',syncNow:'Synchroniser',showKey:'Afficher ma clé',hideKey:'Masquer ma clé',signOut:'Se déconnecter',delAcc:'Supprimer mon compte et mes données',
   syncing:'Synchronisation…',done:(u,d,r)=>'Synchronisé : '+u+' envoyée(s), '+d+' reçue(s)'+(r?', '+r+' supprimée(s)':'')+'.',offline:'Serveur de synchronisation injoignable. Nouvel essai plus tard.',
@@ -215,7 +215,7 @@ const S={
   file:'Clé de récupération de la synchronisation Forêt Mixte\n\nGardez ce fichier privé. Toute personne ayant cette clé peut lire et modifier votre historique synchronisé.\n\nClé : '},
  de:{intro:'Behalte deinen Verlauf auf allen Geräten. Du bekommst einen Wiederherstellungsschlüssel; der Rechner funktioniert auch ohne Synchronisierung.',privacy:'Online gespeichert werden: ein anonymer Code aus deinem Schlüssel und deine gespeicherten Partien. Keine E-Mail-Adresse, kein Name.',
   create:'Meinen Sync-Schlüssel erstellen',have:'Ich habe schon einen Schlüssel',keyTitle:'Dein Wiederherstellungsschlüssel',keyWarn:'Dieser Schlüssel ist der einzige Weg, deinen Verlauf auf einem anderen Gerät oder nach dem Löschen dieses Browsers zurückzubekommen. Speichere ihn jetzt: kopiere ihn, lege ihn im Passwortmanager ab oder schreibe ihn auf. Niemand, auch ich nicht, kann ihn für dich wiederherstellen.',
-  copy:'Schlüssel kopieren',copied:'Schlüssel kopiert.',download:'Als Datei speichern',saved:'Ich habe meinen Schlüssel gespeichert',cont:'Weiter',cancel:'Abbrechen',back:'Zurück',enter:'Gib deinen Wiederherstellungsschlüssel ein',signIn:'Anmelden',
+  copy:'Schlüssel kopieren',copied:'Schlüssel kopiert.',pm:'Im Passwortmanager speichern',pmTip:'Dein Passwortmanager (1Password, iCloud-Schlüsselbund, …) sollte jetzt anbieten, ihn zu speichern. Falls nicht, tippe auf „Schlüssel kopieren“ und füge ihn in einen neuen Eintrag ein.',download:'Als Datei speichern',saved:'Ich habe meinen Schlüssel gespeichert',cont:'Weiter',cancel:'Abbrechen',back:'Zurück',enter:'Gib deinen Wiederherstellungsschlüssel ein',signIn:'Anmelden',
   notFound:'Schlüssel nicht gefunden. Prüfe auf Tippfehler.',badKey:'Das sieht nicht wie ein Wiederherstellungsschlüssel aus (32 Buchstaben und Ziffern).',failed:'Synchronisierungsserver nicht erreichbar. Bitte erneut versuchen.',closed:'Neue Konten sind auf diesem Server geschlossen.',
   signedIn:'Synchronisierung ist an.',last:'Letzte Synchronisierung',never:'noch nie',syncNow:'Jetzt synchronisieren',showKey:'Meinen Schlüssel anzeigen',hideKey:'Meinen Schlüssel verbergen',signOut:'Abmelden',delAcc:'Mein Konto und meine Daten löschen',
   syncing:'Synchronisiere…',done:(u,d,r)=>'Synchronisiert: '+u+' gesendet, '+d+' empfangen'+(r?', '+r+' entfernt':'')+'.',offline:'Synchronisierungsserver nicht erreichbar. Später neuer Versuch.',
@@ -269,6 +269,13 @@ async function enter(k,create){const n=norm(k);if(!/^[0-9ABCDEFGHJKMNPQRSTVWXYZ]
  try{await login(n,create);view='start';draft='';msg='';draw();run()}
  catch(e){setMsg(e.code===404?'notFound':e.code===503?'closed':e.code===400?'badKey':'failed')}}
 async function copyKey(k){try{await navigator.clipboard.writeText(k);setMsg('copied')}catch(e){window.prompt('',k)}}
+// Password managers (1Password, iCloud Keychain, Bitwarden...) offer to save a login when a form with a new-password field is
+// submitted. The form is submitted into an empty hidden frame (about:blank), so nothing leaves the device.
+function savePM(k){let f=document.getElementById('h-pmform');
+ if(!f){const fr=el('iframe',null,{name:'h-pmframe',id:'h-pmframe',title:''});fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;fr.style.cssText='position:absolute;left:-9999px;width:1px;height:1px;border:0';
+  f=el('form',null,{id:'h-pmform',method:'post',action:'about:blank',target:'h-pmframe'});f.setAttribute('aria-hidden','true');f.style.cssText='position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden';
+  f.appendChild(el('input',null,{type:'text',name:'username',autocomplete:'username',tabIndex:-1}));f.appendChild(el('input',null,{type:'password',name:'password',autocomplete:'new-password',tabIndex:-1}));document.body.appendChild(fr);document.body.appendChild(f)}
+ f.username.value='Forest Shuffle sync key';f.password.value=pretty(k);f.requestSubmit();setMsg('pmTip')}
 function saveFile(k){const b=new Blob([tx().file+pretty(k)+'\n'],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='forest-shuffle-sync-key.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function btn(id,label,fn,extra){const b=el('button',label,Object.assign({type:'button',id:id},extra||{}));b.addEventListener('click',fn);return b}
 function row(){const r=el('div');r.className='h-actions';return r}
@@ -278,7 +285,7 @@ function draw(){const box=document.getElementById('h-sync');if(!box)return;const
  const note=(x)=>box.appendChild(el('p',x,{className:'h-empty'}));
  if(!s.key){
   if(view==='newkey'){note(t.keyTitle).style.fontWeight='700';note(t.keyWarn);box.appendChild(keyBox(draft));
-   const r1=row();r1.appendChild(btn('h-copy',t.copy,()=>copyKey(draft)));r1.appendChild(btn('h-file',t.download,()=>saveFile(draft)));box.appendChild(r1);
+   const r1=row();r1.appendChild(btn('h-copy',t.copy,()=>copyKey(draft)));r1.appendChild(btn('h-pm',t.pm,()=>savePM(draft)));r1.appendChild(btn('h-file',t.download,()=>saveFile(draft)));box.appendChild(r1);
    const lab=el('label');lab.style.cssText='display:flex;gap:8px;align-items:center;margin:12px 0';const cb=el('input',null,{type:'checkbox',id:'h-saved'});lab.appendChild(cb);lab.appendChild(document.createTextNode(t.saved));box.appendChild(lab);
    const r2=row();const go=btn('h-go',t.cont,()=>enter(draft,true),{disabled:true});cb.addEventListener('change',()=>{go.disabled=!cb.checked});r2.appendChild(go);r2.appendChild(btn('h-cancel',t.cancel,()=>{view='start';draft='';msg='';draw()}));box.appendChild(r2)}
   else if(view==='enter'){note(t.enter);const inp=el('input',null,{type:'text',id:'h-keyin',autocomplete:'off',spellcheck:false,autocapitalize:'characters',value:draft,placeholder:'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX'});
@@ -289,7 +296,7 @@ function draw(){const box=document.getElementById('h-sync');if(!box)return;const
   const r=row();r.appendChild(btn('h-syncnow',t.syncNow,()=>run()));r.appendChild(btn('h-showkey',showKey?t.hideKey:t.showKey,()=>{showKey=!showKey;draw()}));
   r.appendChild(btn('h-signout',t.signOut,()=>{if(confirm(t.confirmOut)){signOutLocal();msg='';draw()}}));
   r.appendChild(btn('h-delacc',t.delAcc,async()=>{if(!confirm(t.confirmDelAcc))return;try{await api('/account','DELETE');put({});view='start';showKey=false;setMsg('accDeleted')}catch(e){setMsg('offline')}}));box.appendChild(r);
-  if(showKey){box.appendChild(keyBox(s.key));const r3=row();r3.appendChild(btn('h-copy',t.copy,()=>copyKey(s.key)));r3.appendChild(btn('h-file',t.download,()=>saveFile(s.key)));box.appendChild(r3)}
+  if(showKey){box.appendChild(keyBox(s.key));const r3=row();r3.appendChild(btn('h-copy',t.copy,()=>copyKey(s.key)));r3.appendChild(btn('h-pm',t.pm,()=>savePM(s.key)));r3.appendChild(btn('h-file',t.download,()=>saveFile(s.key)));box.appendChild(r3)}
   note(t.privacy)}
  if(msg)note(msg).setAttribute('role','status')}
 window.fsSync={
