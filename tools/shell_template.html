@@ -267,7 +267,7 @@ async function run(){const s0=st();if(!s0.key||busy)return;busy=true;setMsg('syn
 function later(ms){clearTimeout(timer);timer=setTimeout(run,ms)}
 async function enter(k,create){const n=norm(k);if(!/^[0-9ABCDEFGHJKMNPQRSTVWXYZ]{32}$/.test(n)){setMsg('badKey');return}
  try{await login(n,create);view='start';draft='';msg='';draw();run()}
- catch(e){setMsg(e.code===404?'notFound':e.code===503?'closed':e.code===400?'badKey':'failed')}}
+ catch(e){const k=e.code===404?'notFound':e.code===503?'closed':e.code===400?'badKey':'failed';setMsg(k);if(k==='failed'){msg+=' ('+(e.code?'HTTP '+e.code+(e.message&&!/^HTTP/.test(e.message)?': '+e.message:''):e.message||'network')+')';draw()}}}
 async function copyKey(k){try{await navigator.clipboard.writeText(k);setMsg('copied')}catch(e){window.prompt('',k)}}
 // Password managers (1Password, iCloud Keychain, Bitwarden...) offer to save a login when a form with a new-password field is
 // submitted. The form is submitted into an empty hidden frame (about:blank), so nothing leaves the device.
