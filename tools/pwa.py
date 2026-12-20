@@ -20,39 +20,20 @@ def patch_shell(shell):
     return once(shell, '</script></body></html>', '</script>' + PWA_JS + '</body></html>', 'pwa register')
 
 def _icon(size, maskable=False):
-    """Card-back style icon: deep green, cream frame, one spruce. Drawn at 4x and scaled down.
-    Maskable keeps frame and tree inside the safe zone (centre 80 %) and fills the whole square."""
-    S = size * 4
-    bg, cream, gold = (38, 66, 48), (240, 230, 200), (201, 170, 98)
-    im = Image.new('RGB', (S, S), bg)
-    d = ImageDraw.Draw(im)
-    # soft lighter centre, like a printed card back
-    for i in range(48):
-        k = i / 47
-        r = int(S * (0.75 - 0.50 * k))
-        c = tuple(int(bg[j] + (24 - 24 * k) * (1 if j != 2 else .7)) for j in range(3))
-        d.ellipse((S // 2 - r, S // 2 - r, S // 2 + r, S // 2 + r), fill=c)
-    safe = 0.80 if maskable else 1.0
-    m = int(S * (1 - safe) / 2)
-    box = S - 2 * m
-    def P(x, y): return (m + x * box, m + y * box)
-    pad = 0.075
-    d.rounded_rectangle((*P(pad, pad), *P(1 - pad, 1 - pad)), radius=int(box * 0.07), outline=gold, width=max(2, int(box * 0.014)))
-    pad2 = 0.105
-    d.rounded_rectangle((*P(pad2, pad2), *P(1 - pad2, 1 - pad2)), radius=int(box * 0.055), outline=cream, width=max(1, int(box * 0.005)))
-    # spruce: three stacked tiers and a trunk
-    cx = 0.5
-    tiers = [(0.20, 0.45, 0.17), (0.33, 0.62, 0.24), (0.47, 0.80, 0.31)]  # (top y, base y, half width)
-    for top, base, hw in tiers:
-        d.polygon([P(cx, top), P(cx + hw, base), P(cx - hw, base)], fill=cream)
-    d.rectangle((*P(cx - 0.035, 0.80), *P(cx + 0.035, 0.87)), fill=cream)
-    im = im.resize((size, size), Image.LANCZOS)
+    """Icon cut from art/icon_source.jpg (oak seedling photo, 1400x933).
+    Both icons use the full-height square centred on the seedling (its leaves stay inside the centre 80 %);
+    the plain one gets rounded corners, the maskable one is full bleed for the platform's own mask."""
+    src = Image.open(HERE + 'art/icon_source.jpg').convert('RGB')
+    k = src.width / 2000
+    side = src.height
+    x0 = int(1010 * k - side / 2); y0 = 0
+    sq = src.crop((x0, y0, x0 + side, y0 + side)).resize((size, size), Image.LANCZOS)
     if maskable:
-        return im
+        return sq
     mask = Image.new('L', (size, size), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, size - 1, size - 1), radius=size // 5, fill=255)
     out = Image.new('RGBA', (size, size), (0, 0, 0, 0))
-    out.paste(im, (0, 0), mask)
+    out.paste(sq, (0, 0), mask)
     return out
 
 def stamp(index_text):
@@ -64,7 +45,7 @@ def stamp(index_text):
 def write_pwa(bid):
     root = HERE + '../'
     def png(name, im):
-        # 256-colour palette keeps the icons small
+        # 256-colour palette keeps the 512 px icons small (photo as truecolour is several hundred KB)
         if im.mode == 'RGBA':
             im = im.quantize(256, method=Image.FASTOCTREE)
         else:
