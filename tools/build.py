@@ -128,7 +128,7 @@ if "const dark=matchMedia('(prefers-color-scheme: dark)');" in shell:
 import json as _json
 _cfg=_json.load(open(HERE+'sync_config.json',encoding='utf-8'))
 if _cfg.get('apiUrl'):  # the sync UI exists only once a Worker address is set
-    shell=once(shell,'</style>','</style><script>window.FS_SYNC='+_json.dumps({'apiUrl':_cfg['apiUrl'].rstrip('/')})+'</script>','sync cfg')
+    shell=once(shell,'</style></head><body>','</style></head><body><script>window.FS_SYNC='+_json.dumps({'apiUrl':_cfg['apiUrl'].rstrip('/')})+'</script>','sync cfg')
 shell=patch_shell(shell)  # after the theme/lang patch above, which cuts everything up to the last </script></body></html>
 # splash tiles: small copies of the hero art (tools/art/splash_*.webp), embedded so the page stays self-contained
 import base64 as _b64

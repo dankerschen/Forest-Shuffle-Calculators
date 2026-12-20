@@ -1,4 +1,4 @@
-name = "forest-shuffle-sync"
+name = "forest-shuffle-calculators"
 main = "src/index.js"
 compatibility_date = "2026-08-01"
 

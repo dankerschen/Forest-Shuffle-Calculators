@@ -73,13 +73,13 @@ to the helper. Wait for my message that everything is ready before step 5, becau
 6. Leave everything else as it is and click **Save and Deploy**.
 
 After a minute you should see "Success". The page shows your helper's address, like
-`https://forest-shuffle-sync.something.workers.dev`. **Send me that address.**
+`https://forest-shuffle-calculators.something.workers.dev`. **Send me that address.**
 
 ## Step 6. Give the helper its secret password (2 minutes)
 
 The helper signs your logins with a secret password only it knows. It is not a password you will ever type.
 
-1. Open your new Worker (`forest-shuffle-sync`), then **Settings**, then **Variables and Secrets**.
+1. Open your new Worker (`forest-shuffle-calculators`), then **Settings**, then **Variables and Secrets**.
 2. Click **Add**. Type: **Secret**. Name: `SESSION_SECRET` (exactly like that, capitals and underscore).
 3. Value: at least 40 random characters. The easiest way is your password manager's "generate password" with the
    longest setting. Do not use a word or sentence you could remember, and do not send this one to anyone, not even me.

@@ -45,5 +45,5 @@ The tests run the Worker in a local copy of Cloudflare's runtime with a real D1 
 
 See `SETUP-IN-PLAIN-ENGLISH.md` (click route in the Cloudflare dashboard). With the command line instead:
 `npx wrangler login`, `npx wrangler d1 migrations apply forest-shuffle --remote`, `npx wrangler secret put SESSION_SECRET`
-(any long random string), `npx wrangler deploy`. The address will be `https://forest-shuffle-sync.<your-subdomain>.workers.dev`.
+(any long random string), `npx wrangler deploy`. The address will be `https://forest-shuffle-calculators.<your-subdomain>.workers.dev`.
 These are the standard commands but could not be run from the build environment.
