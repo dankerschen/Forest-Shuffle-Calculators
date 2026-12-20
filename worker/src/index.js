@@ -68,7 +68,7 @@ export default {
       return json({ error: 'Not found' }, 404, cors);
     } catch (e) {
       console.error('error', e && e.message);
-      return json({ error: 'Server error' }, 500, cors);
+      return json({ error: 'Server error: ' + String((e && e.message) || e).slice(0, 160) }, 500, cors); // reason included so a setup problem is easy to find
     }
   },
   // Daily cron (see wrangler.toml, optional): forget deletion markers older than 90 days.
