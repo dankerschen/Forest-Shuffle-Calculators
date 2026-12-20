@@ -120,7 +120,7 @@ The rebuild from a clean checkout was verified byte-identical to the last delive
   index) is edited only by whoever claimed it; the host also edits free seats and the roster; rooms expire 24 h after the last
   change; 30 players, 256 KB, 40 messages per 10 s. The shell (`#live`, `#livebar`, `#livepanel` and the script in
   `shell_template.html`) holds the connection, polls the game's own localStorage key every 450 ms and sends changed seats; the games only
-  expose `__fsLive.apply/focus` (`tools/b4_live.py`). A guest's earlier local game is stashed on join and restored on leave.
+  expose `__fsLive.apply/focus` (`tools/b4_live.py`). A guest's earlier local game is stashed on join and restored on leave. Guests add themselves with "Add me as a player" (`add` message; the game's `__fsLive.blank(name)` builds the player); the host adopts new seats. The game tools have a "Live session" button (`LIVE_BTN` in `b4_live.py`, only when the page has `FS_SYNC`); the splash keeps one for joining.
   Tests: `worker/test/live.test.js` (Worker) and `worker/test/live-e2e.test.js` (two phones, all three games).
 - Not done: IP rate limiting on room creation, Dartmoor/Smoky checked only through the test (not on real phones). D1 database id is already in `worker/wrangler.toml`.
 

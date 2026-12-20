@@ -179,6 +179,7 @@ for _en,_fr in [('Tops','En haut'),('Bottoms','En bas'),('Sides','Côtés'),('To
 
 # --- game history (button next to the BG Stats buttons) ---
 add('Save game to history', 'Enregistrer la partie dans l’historique', 'Spiel im Verlauf speichern')
+add('Live session', 'Partie en direct', 'Live-Spiel')
 add('Saved to history.', 'Enregistré dans l’historique.', 'Im Verlauf gespeichert.')
 add('Updated in history.', 'Historique mis à jour.', 'Im Verlauf aktualisiert.')
 

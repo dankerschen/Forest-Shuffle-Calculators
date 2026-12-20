@@ -98,3 +98,16 @@ test('a flood of messages is rate limited', async () => {
   for (let i = 0; i < 60; i++) g.send({ t: 'ping' });
   assert.equal((await g.next((m) => m.t === 'error' && m.code === 'rate')).code, 'rate'); g.ws.close();
 });
+
+test('a guest adds their own player and sits in it; the roster is capped', async () => {
+  const { body } = await create('forest', sess(1));
+  const host = await join(body.code, 'host-00001', body.hostToken), g = await join(body.code, 'guest-0001');
+  g.send({ t: 'add', player: { id: 'new1', name: 'Cleo', cards: {} } });
+  const s = await host.next((m) => m.t === 'state' && m.session.players.length === 2);
+  assert.equal(s.session.players[1].name, 'Cleo'); assert.equal(s.claims[1], 'guest-0001');
+  g.send({ t: 'add', player: { id: 'new2', name: 'Cleo again' } });   // a second add moves the guest's seat, it does not take two
+  const s2 = await host.next((m) => m.t === 'state' && m.session.players.length === 3);
+  assert.deepEqual(Object.entries(s2.claims).filter(([, v]) => v === 'guest-0001').map(([k]) => k), ['2']);
+  g.send({ t: 'add', player: 'nope' }); assert.equal((await g.next((m) => m.t === 'error')).code, 'invalid');
+  host.ws.close(); g.ws.close();
+});

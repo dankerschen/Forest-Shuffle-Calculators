@@ -38,7 +38,9 @@ async function phone() {
   return { ctx, page, errs };
 }
 const players = (page, game) => page.evaluate(([k]) => { const o = JSON.parse(localStorage.getItem(k) || 'null'); return o ? o.players.map((p) => p.name) : null; }, [KEYS[game]]);
-const rename = (page, game, i, name) => page.evaluate(([k, i, n]) => { const o = JSON.parse(localStorage.getItem(k)); o.players[i].name = n; localStorage.setItem(k, JSON.stringify(o)); }, [KEYS[game], i, name]);
+// A rename goes through the game itself (its in-memory state), like a person typing; writing only to localStorage would be overwritten by the game's next autosave.
+const rename = (page, game, i, name) => page.frames().filter((f) => f !== page.mainFrame())[{ forest: 0, moor: 1, smoky: 2 }[game]]
+  .evaluate(([k, i, n]) => { const o = JSON.parse(localStorage.getItem(k)); o.players[i].name = n; __fsLive.apply(o); }, [KEYS[game], i, name]);
 const until = async (fn, what, ms = 8000) => { const end = Date.now() + ms; let v; while (Date.now() < end) { v = await fn(); if (v) return v; await new Promise((r) => setTimeout(r, 150)); } throw new Error('timeout: ' + what + ' last=' + JSON.stringify(v)); };
 
 for (const game of ['forest', 'moor', 'smoky']) {
@@ -85,3 +87,30 @@ test('an unknown code gives a clear message', async () => {
   const p = await phone(); await p.page.click('#sp-live'); await p.page.fill('#lv-code', 'ZZZZ'); await p.page.press('#lv-code', 'Enter');
   await until(async () => /No session with this code/.test(await p.page.innerText('#lv-msg')), 'not found message'); await p.ctx.close();
 });
+
+for (const game of ['forest', 'moor', 'smoky']) {
+  test(`${game}: a guest adds themselves as a player; the host gets the new seat; the Live button sits in the game's tools`, async () => {
+    const host = await phone(), guest = await phone();
+    const frames = host.page.frames().filter((f) => f !== host.page.mainFrame()), gf = frames[{ forest: 0, moor: 1, smoky: 2 }[game]];
+    assert.equal(await gf.locator('#live-session').count(), 1, 'Live session button is in the game tools');
+    await host.page.evaluate((g) => { document.getElementById('sp-hist').click(); document.getElementById('h-back').click(); }, game);
+    await host.page.click('#sp-live'); await host.page.click(`#lv-games button[data-g="${game}"]`);
+    await host.page.waitForSelector('#livepanel:not([hidden])'); const code = (await host.page.innerText('#lp-code')).trim(); await host.page.click('#lp-close');
+    // from inside the game, the button opens the seat list of the running session
+    await gf.click('#live-session'); await host.page.waitForSelector('#livepanel:not([hidden])'); await host.page.click('#lp-close');
+
+    await guest.page.click('#sp-live'); await guest.page.fill('#lv-code', code); await guest.page.press('#lv-code', 'Enter');
+    await guest.page.waitForSelector('#livepanel:not([hidden])');
+    await guest.page.fill('#lp-name', 'Cleo'); await guest.page.click('#lp-addbtn');
+    await until(async () => (await players(host.page, game))?.includes('Cleo'), 'host got Cleo seat');
+    await until(async () => (await players(guest.page, game))?.includes('Cleo'), 'guest has own seat');
+    const n = (await players(host.page, game)).length; assert.ok(n >= 2);
+    // Cleo edits her seat and the host sees it
+    const idx = (await players(guest.page, game)).indexOf('Cleo');
+    await rename(guest.page, game, idx, 'Cleopatra');
+    await until(async () => (await players(host.page, game))?.includes('Cleopatra'), 'host sees the rename');
+    assert.equal((await players(host.page, game)).length, n, 'no duplicate seats');
+    assert.deepEqual(host.errs, []); assert.deepEqual(guest.errs, []);
+    await host.ctx.close(); await guest.ctx.close();
+  });
+}

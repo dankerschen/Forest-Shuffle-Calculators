@@ -72,6 +72,13 @@ export class Room {
       else if (!room.claims[i] || room.claims[i] === a.cid) { for (const k of Object.keys(room.claims)) if (room.claims[k] === a.cid) delete room.claims[k]; room.claims[i] = a.cid; }
       else return this.err(ws, 'taken');
       room.rev++;
+    } else if (m.t === 'add') {
+      // a guest adds their own player and sits down in it
+      if (!m.player || typeof m.player !== 'object') return this.err(ws, 'invalid');
+      const next = { ...room.session, players: [...room.session.players, m.player] };
+      if (!okSession(next)) return this.err(ws, 'full');
+      for (const k of Object.keys(room.claims)) if (room.claims[k] === a.cid && !a.host) delete room.claims[k];
+      room.session = next; room.claims[next.players.length - 1] = a.cid; room.rev++;
     } else if (m.t === 'meta') {
       if (!a.host) return this.err(ws, 'notyours');
       if (!okSession(m.session)) return this.err(ws, 'invalid');

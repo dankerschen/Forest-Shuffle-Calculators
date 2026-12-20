@@ -21,9 +21,9 @@ f=inject(apply_credits(f,'forest'));m=inject(apply_credits(m,'moor'));s=inject(a
 exec(open(HERE+'b4_history.py',encoding='utf-8').read())
 exec(open(HERE+'b4_live.py',encoding='utf-8').read())
 f=add_bgopen(f);m=add_bgopen(m);s=add_bgopen(s)
-f=add_live(f,'forest');m=add_live(m,'moor');s=add_live(s,'smoky')
 f=add_history(f,'forest','payload()','#copy');s=add_history(s,'smoky','bgPayload()','#copy')
 m=add_history(m,'moor','bgPayload()','.export-actions button:last-child')
+f=add_live(f,'forest');m=add_live(m,'moor');s=add_live(s,'smoky')
 import base64
 def b64(p,mime):return 'url(data:%s;base64,%s)'%(mime,base64.b64encode(open(HERE+'art/'+p,'rb').read()).decode())
 import glob as _g,os as _o

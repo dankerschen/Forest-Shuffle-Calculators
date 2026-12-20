@@ -77,6 +77,8 @@ iframe{flex:1;width:100%;border:0;min-height:0}iframe[hidden]{display:none}
 #livepanel{position:fixed;inset:0;z-index:13;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
 .lp-box{width:100%;max-width:560px;max-height:85vh;overflow:auto;padding:16px 16px max(20px,env(safe-area-inset-bottom));background:var(--bar);color:var(--ink);border-radius:16px 16px 0 0}
 .lp-code{font:700 40px/1 ui-monospace,Menlo,Consolas,monospace!important;letter-spacing:.3em;text-align:center;margin:10px 0!important;color:var(--accent)}
+#lp-name{font:400 16px/1 system-ui,sans-serif;flex:1;min-width:8em;min-height:40px;padding:6px 10px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px}
+#lp-add[hidden]{display:none}
 #lp-seats{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
 #lp-seats li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
 #lp-seats li span:first-child{flex:1;font-weight:600;overflow-wrap:anywhere}
@@ -136,6 +138,7 @@ addEventListener('DOMContentLoaded',function(){const sp=document.getElementById(
 <div id="livepanel" role="dialog" aria-modal="true" aria-labelledby="lp-title" hidden><div class="lp-box">
 <h2 id="lp-title"></h2><p class="lp-code" id="lp-code"></p><p id="lp-hint"></p>
 <ul id="lp-seats"></ul>
+<form class="lv-row" id="lp-add" autocomplete="off"><input id="lp-name" maxlength="40" autocomplete="off"><button type="submit" id="lp-addbtn"></button></form>
 <div class="lv-row"><button type="button" id="lp-close" data-l="close"></button><button type="button" id="lp-leave" data-l="leave"></button><button type="button" id="lp-end" data-l="end" hidden></button></div>
 <p class="lv-msg" id="lp-msg" role="status" aria-live="polite"></p>
 </div></div>
@@ -153,19 +156,19 @@ const T={
   notFound:'No session with this code.',failed:'Could not reach the sync server.',noGame:'Open this game once first.',bad:'Enter the 4 characters of the code.',
   panel:'Live session',hint:'Sit at a seat to enter your own scores. Everyone sees the changes at once.',free:'free',you:'you',sit:'Sit here',stand:'Stand up',taken:'taken',host_:'host',
   leave:'Leave',end:'End for everyone',confirmLeave:'Leave this session? A game you had on this device before joining comes back.',confirmEnd:'End the session for everyone?',
-  ended:'The session was ended.',online:n=>n+' online',reconnecting:'Reconnecting…',share:'Tell the others: Live session, Join, this code.',cap:'Session is full or too large.',copied:'Code copied.'},
+  ended:'The session was ended.',online:n=>n+' online',reconnecting:'Reconnecting…',share:'Tell the others: Live session, Join, this code.',cap:'Session is full or too large.',copied:'Code copied.',addMe:'Add me as a player',yourName:'Your name',defName:n=>'Player '+n,full:'The session is full.'},
  fr:{live:'Partie en direct',title:'Partie en direct',back:'Retour',close:'Fermer',host:'Organiser une partie',hostHint:'Chacun joue sur son téléphone et remplit son propre joueur. Choisissez le jeu : il part de la partie actuelle de cet appareil.',
   join:'Rejoindre une partie',joinHint:'Demandez le code à 4 caractères à l’organisateur.',joinBtn:'Rejoindre',forest:'Forêt Mixte',moor:'Dartmoor',smoky:'Smoky Mountains',
   notFound:'Aucune partie avec ce code.',failed:'Serveur de synchronisation injoignable.',noGame:'Ouvrez d’abord ce jeu une fois.',bad:'Saisissez les 4 caractères du code.',
   panel:'Partie en direct',hint:'Prenez une place pour saisir vos propres points. Tout le monde voit les changements tout de suite.',free:'libre',you:'vous',sit:'S’asseoir ici',stand:'Se lever',taken:'prise',host_:'organisateur',
   leave:'Quitter',end:'Terminer pour tous',confirmLeave:'Quitter cette partie ? La partie que vous aviez sur cet appareil avant de rejoindre revient.',confirmEnd:'Terminer la partie pour tout le monde ?',
-  ended:'La partie est terminée.',online:n=>n+' en ligne',reconnecting:'Reconnexion…',share:'Dites aux autres : Partie en direct, Rejoindre, ce code.',cap:'La partie est pleine ou trop grande.',copied:'Code copié.'},
+  ended:'La partie est terminée.',online:n=>n+' en ligne',reconnecting:'Reconnexion…',share:'Dites aux autres : Partie en direct, Rejoindre, ce code.',cap:'La partie est pleine ou trop grande.',copied:'Code copié.',addMe:'M’ajouter comme joueur',yourName:'Votre nom',defName:n=>'Joueur '+n,full:'La partie est complète.'},
  de:{live:'Live-Spiel',title:'Live-Spiel',back:'Zurück',close:'Schließen',host:'Spiel eröffnen',hostHint:'Alle spielen auf dem eigenen Handy und tragen ihren eigenen Spieler ein. Wähle das Spiel; es startet mit dem Stand auf diesem Gerät.',
   join:'Spiel beitreten',joinHint:'Frag den Gastgeber nach dem 4-stelligen Code.',joinBtn:'Beitreten',forest:'Mischwald',moor:'Dartmoor',smoky:'Smoky Mountains',
   notFound:'Kein Spiel mit diesem Code.',failed:'Sync-Server nicht erreichbar.',noGame:'Öffne dieses Spiel zuerst einmal.',bad:'Gib die 4 Zeichen des Codes ein.',
   panel:'Live-Spiel',hint:'Setz dich auf einen Platz, um deine eigenen Punkte einzutragen. Alle sehen die Änderungen sofort.',free:'frei',you:'du',sit:'Hier sitzen',stand:'Aufstehen',taken:'besetzt',host_:'Gastgeber',
   leave:'Verlassen',end:'Für alle beenden',confirmLeave:'Dieses Spiel verlassen? Ein Spiel, das vor dem Beitritt auf diesem Gerät lag, kommt zurück.',confirmEnd:'Das Spiel für alle beenden?',
-  ended:'Das Spiel wurde beendet.',online:n=>n+' online',reconnecting:'Verbinde neu…',share:'Sag den anderen: Live-Spiel, Beitreten, dieser Code.',cap:'Das Spiel ist voll oder zu groß.',copied:'Code kopiert.'}};
+  ended:'Das Spiel wurde beendet.',online:n=>n+' online',reconnecting:'Verbinde neu…',share:'Sag den anderen: Live-Spiel, Beitreten, dieser Code.',cap:'Das Spiel ist voll oder zu groß.',copied:'Code kopiert.',addMe:'Mich als Spieler hinzufügen',yourName:'Dein Name',defName:n=>'Person '+n,full:'Das Spiel ist voll.'}};
 const tx=()=>T[lang]||T.en,$=id=>document.getElementById(id),SK='fs-live';
 let L=null,timer=null,rt=null,busyBlocked=false;
 function cid(){let c=null;try{c=localStorage.getItem('fs-live-cid')}catch(e){}
@@ -197,17 +200,19 @@ function connect(){
 }
 function fail(key){const t=tx();const was=L;L=null;save();stop();draw();showScreen(true);msg('lv-msg',t[key]||t.failed);if(was&&was.ws)try{was.ws.close()}catch(e){}}
 function onMsg(m){
- if(m.t==='error'){if(m.code==='host'&&L.host){L.host=false;save()}return}
+ if(m.t==='error'){if(m.code==='host'&&L.host){L.host=false;save()}if(m.code==='full'||m.code==='invalid')msg('lp-msg',tx().full);return}
  if(m.t==='ended'){endLocal(true);return}
  if(m.t!=='state')return;
- const first=!L.got;L.got=true;L.everGot=true;L.offline=false;L.tries=0;
+ const first=!L.got,init=!L.everGot;L.got=true;L.everGot=true;L.offline=false;L.tries=0;
  L.remote=m.session;L.claims=m.claims||{};L.online=m.online||1;if(m.you)L.host=m.you.host;
  if(first&&!L.game){L.game=m.game}
- if(first&&!L.stash&&!L.host){const l=readLocal(L.game);L.stash=l?l.str:null}
- if(first){const l=readLocal(L.game);L.lastStr=l?l.str:'';L.metaSig=l?metaSig(l.obj):'';L.known={};L.remote.players.forEach((p,i)=>{L.known[i]=canon(p)});
+ if(first&&!init)L.lastStr=null;   // reconnected: compare again, so edits made while offline are sent
+ if(init&&!L.stash&&!L.host){const l=readLocal(L.game);L.stash=l?l.str:null}
+ if(init){const l=readLocal(L.game);L.lastStr=l?l.str:'';L.metaSig=l?metaSig(l.obj):'';L.known={};L.seen={};L.remote.players.forEach((p,i)=>{L.known[i]=canon(p);L.seen[p.id||('#'+i)]=1});
   if(!L.host){if(L.openedGame!==L.game){enter()}}}
  for(let i=0;i<L.remote.players.length;i++)if(!sendable(i))L.known[i]=canon(L.remote.players[i]);
- L.dirty=true;save();draw();startTimer();tick()}
+ L.dirty=true;save();draw();startTimer();tick();
+ if(L.wantFocus&&mine().length){L.wantFocus=false;const h=hook(L.game),i=mine()[0];closePanel();if(h&&h.focus)setTimeout(()=>h.focus(i),300)}}
 function enter(){L.openedGame=L.game;$('splash').hidden=true;$('live').hidden=true;try{$('history').hidden=true}catch(e){}show(L.game);if(!mine().length)openPanel()}
 function startTimer(){if(!timer)timer=setInterval(tick,450)}
 function stop(){clearInterval(timer);timer=null;clearTimeout(rt)}
@@ -227,7 +232,8 @@ function sendChanges(o){
 function applyRemote(loc){
  const h=hook(L.game);if(!h)return;
  let out;
- if(L.host){out=clone(loc);out.players.forEach((p,i)=>{if(!sendable(i)&&L.remote.players[i])out.players[i]=clone(L.remote.players[i])})}
+ if(L.host){out=clone(loc);out.players.forEach((p,i)=>{if(!sendable(i)&&L.remote.players[i])out.players[i]=clone(L.remote.players[i])});
+  L.remote.players.forEach((p,i)=>{const k=p.id||('#'+i);if(!L.seen[k]&&i>=out.players.length){out.players.push(clone(p))}L.seen[k]=1})}
  else{out=clone(L.remote);DEV[L.game].forEach(k=>{if(k in loc)out[k]=loc[k]});
   mine().forEach(i=>{if(loc.players&&loc.players[i]&&out.players[i])out.players[i]=loc.players[i]})}
  L.dirty=false;
@@ -258,7 +264,8 @@ function drawPanel(){
   else if(!c||L.host){b.textContent=t.sit;b.onclick=()=>{send({t:'claim',i:i});const h=hook(L.game);if(h&&h.focus)setTimeout(()=>h.focus(i),150);closePanel()}}
   else b.disabled=true;
   li.appendChild(b);ul.appendChild(li)});
- $('lp-end').hidden=!L.host}
+ $('lp-end').hidden=!L.host;
+ $('lp-add').hidden=mine().length>0&&!L.host;$('lp-name').placeholder=t.yourName;$('lp-name').setAttribute('aria-label',t.yourName);$('lp-addbtn').textContent=t.addMe}
 function openPanel(){$('livepanel').hidden=false;drawPanel();$('lp-close').focus()}
 function closePanel(){$('livepanel').hidden=true}
 function endLocal(ended){
@@ -287,11 +294,14 @@ addEventListener('DOMContentLoaded',function(){
  $('lv-back').addEventListener('click',()=>{showScreen(false);draw()});
  $('lv-games').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(b)start(b.dataset.g)});
  $('lv-joinform').addEventListener('submit',e=>{e.preventDefault();join($('lv-code').value)});
+ $('lp-add').addEventListener('submit',e=>{e.preventDefault();if(!L||!L.remote)return;const h=hook(L.game);if(!h||!h.blank)return;
+  const n=$('lp-name').value.trim().slice(0,40)||tx().defName(L.remote.players.length+1);msg('lp-msg','');L.wantFocus=true;send({t:'add',player:h.blank(n)});$('lp-name').value=''});
  $('lb-main').addEventListener('click',openPanel);$('lp-close').addEventListener('click',closePanel);
  $('lp-leave').addEventListener('click',()=>{if(confirm(tx().confirmLeave))endLocal(false)});
  $('lp-end').addEventListener('click',()=>{if(confirm(tx().confirmEnd))send({t:'end'})});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('livepanel').hidden){e.stopPropagation();closePanel()}else if(!$('live').hidden){e.stopPropagation();showScreen(false)}}},true);
- addEventListener('message',e=>{if(e.data&&e.data.fsLang)setTimeout(draw,0)});
+ addEventListener('message',e=>{if(e.data&&e.data.fsLang)setTimeout(draw,0);
+  if(e.data&&e.data.fsLive&&['forest','moor','smoky'].some(k=>$('f-'+k).contentWindow===e.source)){if(L&&L.got)openPanel();else showScreen(true)}});
  document.querySelectorAll('.sp-lang button').forEach(b=>b.addEventListener('click',()=>setTimeout(draw,0)));
  // the bar hides while the first screen is open; check now and then
  setInterval(()=>{if(L&&(L.got||L.everGot)){const b=$('livebar'),h=!$('splash').hidden||!$('live').hidden;if(b.hidden!==h)b.hidden=h}},500);
