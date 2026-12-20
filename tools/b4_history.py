@@ -31,3 +31,22 @@ def hist_js(game, getter, after):
 def add_history(t, game, getter, after):
     i = t.rindex('</body>')
     return t[:i] + hist_js(game, getter, after) + t[i:]
+
+# BG Stats hand-off. A normal browser just navigates to the link. In an installed home-screen app (iOS) a redirect from
+# code does not reach the BG Stats app, only its web page, so there we show a real link to tap instead.
+BGOPEN_JS = r"""<script>
+function fsOpenBG(u){
+ var sa=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+ if(!sa){location.href=u;return}
+ var box=document.getElementById('bg-open');
+ if(!box){box=document.createElement('p');box.id='bg-open';box.setAttribute('role','status');box.setAttribute('aria-live','polite');
+  var btn=document.getElementById('send')||document.querySelector('#bg-form button[type=submit]');var anchor=btn.closest('.export-actions')||btn.parentNode;anchor.insertAdjacentElement('afterend',box)}
+ box.textContent='';var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.className='switch primary';a.style.cssText='display:inline-block;padding:14px 20px;border-radius:12px;background:#566b48;color:#fff;font-weight:600;text-decoration:none;margin:8px 0';
+ a.textContent='Tap to open BG Stats';box.appendChild(a);
+ var h=document.createElement('span');h.className='hint';h.style.display='block';h.textContent='If BG Stats does not open, use \u201cCopy import link\u201d and open it in your browser.';box.appendChild(h);
+ try{a.scrollIntoView({block:'center'})}catch(e){}}
+</script>"""
+
+def add_bgopen(t):
+    i = t.rindex('</body>')
+    return t[:i] + BGOPEN_JS + t[i:]
