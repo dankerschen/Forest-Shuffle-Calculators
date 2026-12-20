@@ -115,8 +115,14 @@ The rebuild from a clean checkout was verified byte-identical to the last delive
   itself and the page behaves as before. Client state is in localStorage `fs-sync` (token, key, cursor, uploaded map,
   pending deletes). The key is kept on the device so the session renews quietly; "Show my key" reveals it again.
 - Deployed (Dec 2026): `https://forest-shuffle-calculators.dan-9d4.workers.dev`, built from `main` by Cloudflare Git (root directory `worker`, Worker name must equal `name` in `wrangler.toml`). `SESSION_SECRET` is optional: if missing or under 16 characters the Worker creates one in the D1 table `meta` (`withSecret` in `src/auth.js`); a dashboard secret was not seen by the Worker once. 500 responses include the reason, and the page shows the HTTP status. Dan works directly on `main` (no PRs).
-- Not done: live sessions
-  (Durable Objects), IP rate limiting. D1 database id is already in `worker/wrangler.toml`.
+- Live sessions (Dec 2026): `worker/src/room.js` is a SQLite-backed Durable Object per 4-character code (`POST /live` creates,
+  `GET /live/CODE` upgrades to a WebSocket). No account needed; the host token is returned once at creation. Each seat (player
+  index) is edited only by whoever claimed it; the host also edits free seats and the roster; rooms expire 24 h after the last
+  change; 30 players, 256 KB, 40 messages per 10 s. The shell (`#live`, `#livebar`, `#livepanel` and the script in
+  `shell_template.html`) holds the connection, polls the game's own localStorage key every 450 ms and sends changed seats; the games only
+  expose `__fsLive.apply/focus` (`tools/b4_live.py`). A guest's earlier local game is stashed on join and restored on leave.
+  Tests: `worker/test/live.test.js` (Worker) and `worker/test/live-e2e.test.js` (two phones, all three games).
+- Not done: IP rate limiting on room creation, Dartmoor/Smoky checked only through the test (not on real phones). D1 database id is already in `worker/wrangler.toml`.
 
 ## i18n (EN, FR, DE)
 

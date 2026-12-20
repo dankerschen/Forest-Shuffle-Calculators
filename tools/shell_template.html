@@ -58,6 +58,29 @@ iframe{flex:1;width:100%;border:0;min-height:0}iframe[hidden]{display:none}
 .sp-hist{font:600 15px/1 system-ui,-apple-system,Segoe UI,sans-serif;min-height:44px;padding:10px 18px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;cursor:pointer}
 .sp-ver{margin:8px 0 0;text-align:center;font-size:13px;opacity:.8;min-height:1.3em}
 .sp-hist:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* live session */
+#live{position:fixed;inset:0;z-index:12;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 32px;background:var(--bar);color:var(--ink)}
+#live[hidden],#livebar[hidden],#livepanel[hidden]{display:none}
+.lv-wrap{max-width:560px;margin:0 auto}
+#live h1{font:700 26px/1.2 Georgia,'Times New Roman',serif;margin:8px 0 14px}
+#live h2,#livepanel h2{font:700 15px/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin:22px 0 8px;color:var(--accent)}
+#live p,#livepanel p{font:400 15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+.lv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#live button,#livepanel button,#livebar button{font:600 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;min-height:40px;padding:8px 14px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+#live button:disabled,#livepanel button:disabled{opacity:.45;cursor:default}
+#live button:focus-visible,#livepanel button:focus-visible,#livebar button:focus-visible,#lv-code:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#lv-code{font:700 28px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em;text-transform:uppercase;text-align:center;width:6.5em;min-height:48px;padding:6px 10px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px}
+.lv-msg{min-height:1.4em;opacity:.9}
+#livebar{position:fixed;z-index:11;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom))}
+#livebar button{background:var(--accent);color:var(--bar);border-color:var(--accent);box-shadow:0 2px 10px rgba(0,0,0,.3);border-radius:99px;min-height:36px}
+#livepanel{position:fixed;inset:0;z-index:13;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+.lp-box{width:100%;max-width:560px;max-height:85vh;overflow:auto;padding:16px 16px max(20px,env(safe-area-inset-bottom));background:var(--bar);color:var(--ink);border-radius:16px 16px 0 0}
+.lp-code{font:700 40px/1 ui-monospace,Menlo,Consolas,monospace!important;letter-spacing:.3em;text-align:center;margin:10px 0!important;color:var(--accent)}
+#lp-seats{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+#lp-seats li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+#lp-seats li span:first-child{flex:1;font-weight:600;overflow-wrap:anywhere}
+.lp-st{font-size:13px;opacity:.8}
 </style></head><body>
 <main id="splash" aria-labelledby="sp-title" hidden>
 <div class="sp-top"><div class="sp-lang" role="group" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="fr" lang="fr">FR</button><button type="button" data-l="de" lang="de">DE</button></div></div>
@@ -67,6 +90,7 @@ iframe{flex:1;width:100%;border:0;min-height:0}iframe[hidden]{display:none}
 <li><button type="button" class="sp-game" data-g="moor"><img src="__SPLASH_moor__" alt="" width="600" height="238"><span class="sp-label"><span class="sp-name" data-t="moor"></span><span class="sp-sub" data-t="moor_sub"></span><span class="sp-last" data-t="last"></span></span></button></li>
 <li><button type="button" class="sp-game" data-g="smoky"><img src="__SPLASH_smoky__" alt="" width="600" height="238"><span class="sp-label"><span class="sp-name" data-t="smoky"></span><span class="sp-sub" data-t="smoky_sub"></span><span class="sp-last" data-t="last"></span></span></button></li>
 </ul>
+<p class="sp-histrow" id="sp-live-row" hidden><button type="button" class="sp-hist" id="sp-live"></button></p>
 <p class="sp-histrow"><button type="button" class="sp-hist" id="sp-hist"><span data-t="hist"></span> <span id="sp-hist-n"></span></button></p>
 <p class="sp-histrow"><button type="button" class="sp-hist" id="sp-upd" data-t="upd"></button></p>
 <p class="sp-ver" id="sp-upd-msg" role="status" aria-live="polite"></p>
@@ -96,6 +120,185 @@ addEventListener('DOMContentLoaded',function(){const sp=document.getElementById(
  addEventListener('message',function(e){if(e.data&&e.data.fsLang&&!sp.hidden)setTimeout(spRender,0)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sp.hidden)spClose(spLast())});
  if(SPLASH_ON)spOpen()});
+</script>
+<section id="live" aria-labelledby="lv-title" hidden><div class="lv-wrap">
+<div class="lv-row"><button type="button" id="lv-back" data-l="back"></button></div>
+<h1 id="lv-title" data-l="title"></h1>
+<div id="lv-start">
+<h2 data-l="host"></h2><p data-l="hostHint"></p>
+<div class="lv-row" id="lv-games"><button type="button" data-g="forest"></button><button type="button" data-g="moor"></button><button type="button" data-g="smoky"></button></div>
+<h2 data-l="join"></h2><p data-l="joinHint"></p>
+<form class="lv-row" id="lv-joinform" autocomplete="off"><input id="lv-code" maxlength="4" size="4" inputmode="latin" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Code"><button type="submit" data-l="joinBtn"></button></form>
+</div>
+<p class="lv-msg" id="lv-msg" role="status" aria-live="polite"></p>
+</div></section>
+<div id="livebar" hidden><button type="button" id="lb-main"></button></div>
+<div id="livepanel" role="dialog" aria-modal="true" aria-labelledby="lp-title" hidden><div class="lp-box">
+<h2 id="lp-title"></h2><p class="lp-code" id="lp-code"></p><p id="lp-hint"></p>
+<ul id="lp-seats"></ul>
+<div class="lv-row"><button type="button" id="lp-close" data-l="close"></button><button type="button" id="lp-leave" data-l="leave"></button><button type="button" id="lp-end" data-l="end" hidden></button></div>
+<p class="lv-msg" id="lp-msg" role="status" aria-live="polite"></p>
+</div></div>
+<script>
+// Live sessions. The shell holds the connection; each game only exposes __fsLive.apply/focus (see b4_live.py).
+// A seat is a player's position in the list. Everyone edits only their own seat; the host also edits unclaimed seats
+// and the roster. Other people's seats are replaced by what the server sends. Needs the sync server address.
+(function(){
+const C=window.FS_SYNC;if(!C||!C.apiUrl)return;
+const LK={forest:'original-forest-score-v2',moor:'dartmoor-multiplayer-session-v1',smoky:'smoky-calculator-v1'};
+const DEV={forest:['active'],moor:['activeId'],smoky:['active','dark']};   // per-device view state, never shared
+const T={
+ en:{live:'Live session',title:'Live session',back:'Back',close:'Close',host:'Host a session',hostHint:'Everyone plays on their own phone and fills in their own player. Pick the game; it starts from the game as it is on this device now.',
+  join:'Join a session',joinHint:'Ask the host for the 4-character code.',joinBtn:'Join',forest:'Forest Shuffle',moor:'Dartmoor',smoky:'Smoky Mountains',
+  notFound:'No session with this code.',failed:'Could not reach the sync server.',noGame:'Open this game once first.',bad:'Enter the 4 characters of the code.',
+  panel:'Live session',hint:'Sit at a seat to enter your own scores. Everyone sees the changes at once.',free:'free',you:'you',sit:'Sit here',stand:'Stand up',taken:'taken',host_:'host',
+  leave:'Leave',end:'End for everyone',confirmLeave:'Leave this session? A game you had on this device before joining comes back.',confirmEnd:'End the session for everyone?',
+  ended:'The session was ended.',online:n=>n+' online',reconnecting:'Reconnecting…',share:'Tell the others: Live session, Join, this code.',cap:'Session is full or too large.',copied:'Code copied.'},
+ fr:{live:'Partie en direct',title:'Partie en direct',back:'Retour',close:'Fermer',host:'Organiser une partie',hostHint:'Chacun joue sur son téléphone et remplit son propre joueur. Choisissez le jeu : il part de la partie actuelle de cet appareil.',
+  join:'Rejoindre une partie',joinHint:'Demandez le code à 4 caractères à l’organisateur.',joinBtn:'Rejoindre',forest:'Forêt Mixte',moor:'Dartmoor',smoky:'Smoky Mountains',
+  notFound:'Aucune partie avec ce code.',failed:'Serveur de synchronisation injoignable.',noGame:'Ouvrez d’abord ce jeu une fois.',bad:'Saisissez les 4 caractères du code.',
+  panel:'Partie en direct',hint:'Prenez une place pour saisir vos propres points. Tout le monde voit les changements tout de suite.',free:'libre',you:'vous',sit:'S’asseoir ici',stand:'Se lever',taken:'prise',host_:'organisateur',
+  leave:'Quitter',end:'Terminer pour tous',confirmLeave:'Quitter cette partie ? La partie que vous aviez sur cet appareil avant de rejoindre revient.',confirmEnd:'Terminer la partie pour tout le monde ?',
+  ended:'La partie est terminée.',online:n=>n+' en ligne',reconnecting:'Reconnexion…',share:'Dites aux autres : Partie en direct, Rejoindre, ce code.',cap:'La partie est pleine ou trop grande.',copied:'Code copié.'},
+ de:{live:'Live-Spiel',title:'Live-Spiel',back:'Zurück',close:'Schließen',host:'Spiel eröffnen',hostHint:'Alle spielen auf dem eigenen Handy und tragen ihren eigenen Spieler ein. Wähle das Spiel; es startet mit dem Stand auf diesem Gerät.',
+  join:'Spiel beitreten',joinHint:'Frag den Gastgeber nach dem 4-stelligen Code.',joinBtn:'Beitreten',forest:'Mischwald',moor:'Dartmoor',smoky:'Smoky Mountains',
+  notFound:'Kein Spiel mit diesem Code.',failed:'Sync-Server nicht erreichbar.',noGame:'Öffne dieses Spiel zuerst einmal.',bad:'Gib die 4 Zeichen des Codes ein.',
+  panel:'Live-Spiel',hint:'Setz dich auf einen Platz, um deine eigenen Punkte einzutragen. Alle sehen die Änderungen sofort.',free:'frei',you:'du',sit:'Hier sitzen',stand:'Aufstehen',taken:'besetzt',host_:'Gastgeber',
+  leave:'Verlassen',end:'Für alle beenden',confirmLeave:'Dieses Spiel verlassen? Ein Spiel, das vor dem Beitritt auf diesem Gerät lag, kommt zurück.',confirmEnd:'Das Spiel für alle beenden?',
+  ended:'Das Spiel wurde beendet.',online:n=>n+' online',reconnecting:'Verbinde neu…',share:'Sag den anderen: Live-Spiel, Beitreten, dieser Code.',cap:'Das Spiel ist voll oder zu groß.',copied:'Code kopiert.'}};
+const tx=()=>T[lang]||T.en,$=id=>document.getElementById(id),SK='fs-live';
+let L=null,timer=null,rt=null,busyBlocked=false;
+function cid(){let c=null;try{c=localStorage.getItem('fs-live-cid')}catch(e){}
+ if(!c||c.length<8){c=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('fs-live-cid',c)}catch(e){}}return c}
+const CID=cid();
+const canon=o=>o&&typeof o==='object'?(Array.isArray(o)?'['+o.map(canon).join(',')+']':'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}'):JSON.stringify(o);
+const clone=o=>JSON.parse(JSON.stringify(o));
+function readLocal(g){try{const s=localStorage.getItem(LK[g]);return s?{str:s,obj:JSON.parse(s)}:null}catch(e){return null}}
+function hook(g){try{return $('f-'+g).contentWindow.__fsLive}catch(e){return null}}
+function busy(g){try{const d=$('f-'+g).contentDocument,a=d&&d.activeElement;return !!a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)}catch(e){return false}}
+const metaSig=o=>{const c=Object.assign({},o);delete c.players;DEV[L.game].forEach(k=>delete c[k]);return canon(c)};
+const rosterSig=o=>canon(o.players.map(p=>p.id||''));
+const mine=()=>Object.keys(L.claims||{}).filter(i=>L.claims[i]===CID).map(Number);
+const sendable=i=>L.host?(!L.claims[i]||L.claims[i]===CID):L.claims[i]===CID;
+function save(){try{if(!L)localStorage.removeItem(SK);else localStorage.setItem(SK,JSON.stringify({code:L.code,game:L.game,host:L.host,token:L.token,stash:L.stash||null,at:Date.now()}))}catch(e){}}
+function send(m){if(L&&L.ws&&L.ws.readyState===1)L.ws.send(JSON.stringify(m))}
+function msg(id,text){const e=$(id);if(e)e.textContent=text||''}
+
+function connect(){
+ if(!L||L.left)return;
+ let ws;try{ws=new WebSocket(C.apiUrl.replace(/^http/,'ws').replace(/\/+$/,'')+'/live/'+L.code)}catch(e){return fail('failed')}
+ L.ws=ws;L.got=false;
+ ws.onopen=()=>send({t:'hello',cid:CID,host:L.host?L.token:undefined});
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}onMsg(m)};
+ ws.onclose=()=>{if(!L||L.ws!==ws||L.left)return;
+  if(!L.got&&!L.everGot){L.tries=(L.tries||0)+1;if(L.tries>=2)return fail(L.startedHere?'failed':'notFound')}
+  L.offline=true;draw();clearTimeout(rt);rt=setTimeout(connect,Math.min(10000,1000*(L.tries=(L.tries||0)+1)))};
+ ws.onerror=()=>{};
+}
+function fail(key){const t=tx();const was=L;L=null;save();stop();draw();showScreen(true);msg('lv-msg',t[key]||t.failed);if(was&&was.ws)try{was.ws.close()}catch(e){}}
+function onMsg(m){
+ if(m.t==='error'){if(m.code==='host'&&L.host){L.host=false;save()}return}
+ if(m.t==='ended'){endLocal(true);return}
+ if(m.t!=='state')return;
+ const first=!L.got;L.got=true;L.everGot=true;L.offline=false;L.tries=0;
+ L.remote=m.session;L.claims=m.claims||{};L.online=m.online||1;if(m.you)L.host=m.you.host;
+ if(first&&!L.game){L.game=m.game}
+ if(first&&!L.stash&&!L.host){const l=readLocal(L.game);L.stash=l?l.str:null}
+ if(first){const l=readLocal(L.game);L.lastStr=l?l.str:'';L.metaSig=l?metaSig(l.obj):'';L.known={};L.remote.players.forEach((p,i)=>{L.known[i]=canon(p)});
+  if(!L.host){if(L.openedGame!==L.game){enter()}}}
+ for(let i=0;i<L.remote.players.length;i++)if(!sendable(i))L.known[i]=canon(L.remote.players[i]);
+ L.dirty=true;save();draw();startTimer();tick()}
+function enter(){L.openedGame=L.game;$('splash').hidden=true;$('live').hidden=true;try{$('history').hidden=true}catch(e){}show(L.game);if(!mine().length)openPanel()}
+function startTimer(){if(!timer)timer=setInterval(tick,450)}
+function stop(){clearInterval(timer);timer=null;clearTimeout(rt)}
+
+function tick(){
+ if(!L||!L.remote||!L.known)return;
+ const loc=readLocal(L.game);if(!loc)return;
+ if(loc.str!==L.lastStr){L.lastStr=loc.str;sendChanges(loc.obj)}
+ if(L.dirty&&!busy(L.game))applyRemote(loc.obj)}
+function sendChanges(o){
+ if(!Array.isArray(o.players))return;
+ if(L.host&&(o.players.length!==L.remote.players.length||rosterSig(o)!==rosterSig(L.remote)||metaSig(o)!==L.metaSig)){
+  const out=clone(o);out.players.forEach((p,i)=>{if(L.claims[i]&&L.claims[i]!==CID&&L.remote.players[i])out.players[i]=L.remote.players[i]});
+  L.metaSig=metaSig(o);send({t:'meta',session:out});out.players.forEach((p,i)=>{L.known[i]=canon(p)});return}
+ if(!L.host&&o.players.length!==L.remote.players.length)L.dirty=true;
+ o.players.forEach((p,i)=>{if(i<L.remote.players.length&&sendable(i)){const j=canon(p);if(j!==L.known[i]){L.known[i]=j;send({t:'seat',i:i,player:p})}}})}
+function applyRemote(loc){
+ const h=hook(L.game);if(!h)return;
+ let out;
+ if(L.host){out=clone(loc);out.players.forEach((p,i)=>{if(!sendable(i)&&L.remote.players[i])out.players[i]=clone(L.remote.players[i])})}
+ else{out=clone(L.remote);DEV[L.game].forEach(k=>{if(k in loc)out[k]=loc[k]});
+  mine().forEach(i=>{if(loc.players&&loc.players[i]&&out.players[i])out.players[i]=loc.players[i]})}
+ L.dirty=false;
+ if(canon(out)===canon(loc))return;
+ try{h.apply(out)}catch(e){console.error('live apply',e);return}
+ const l2=readLocal(L.game);if(l2)L.lastStr=l2.str}
+
+// ---- screens ----------------------------------------------------------------------------------------------------
+function showScreen(on){$('live').hidden=!on;if(on){$('lv-code').value='';draw();$('lv-back').focus()}}
+function draw(){
+ const t=tx(),bar=$('livebar'),on=!!(L&&L.got||L&&L.everGot);
+ document.querySelectorAll('#live [data-l]').forEach(e=>e.textContent=t[e.dataset.l]);
+ document.querySelectorAll('#lv-games button').forEach(b=>b.textContent=t[b.dataset.g]);
+ $('lv-code').setAttribute('aria-label',t.join);
+ const sp=$('sp-live');if(sp)sp.textContent=t.live;
+ bar.hidden=!on||!$('splash').hidden||!$('live').hidden;
+ if(on){$('lb-main').textContent='● '+L.code+' · '+(L.offline?t.reconnecting:t.online(L.online||1))}
+ if(!$('livepanel').hidden)drawPanel()}
+function drawPanel(){
+ const t=tx();if(!L||!L.remote)return;
+ $('lp-title').textContent=t.panel;$('lp-code').textContent=L.code;$('lp-hint').textContent=(L.host?t.share+' ':'')+t.hint;
+ const ul=$('lp-seats');ul.textContent='';
+ L.remote.players.forEach((p,i)=>{const li=document.createElement('li'),c=L.claims[i],youSit=c===CID;
+  const n=document.createElement('span');n.textContent=p.name||('#'+(i+1));li.appendChild(n);
+  const st=document.createElement('span');st.className='lp-st';st.textContent=youSit?t.you:c?t.taken:t.free;li.appendChild(st);
+  const b=document.createElement('button');b.type='button';
+  if(youSit){b.textContent=t.stand;b.onclick=()=>send({t:'claim',i:i,release:true})}
+  else if(!c||L.host){b.textContent=t.sit;b.onclick=()=>{send({t:'claim',i:i});const h=hook(L.game);if(h&&h.focus)setTimeout(()=>h.focus(i),150);closePanel()}}
+  else b.disabled=true;
+  li.appendChild(b);ul.appendChild(li)});
+ $('lp-end').hidden=!L.host}
+function openPanel(){$('livepanel').hidden=false;drawPanel();$('lp-close').focus()}
+function closePanel(){$('livepanel').hidden=true}
+function endLocal(ended){
+ const was=L;if(!was)return;was.left=true;L=null;save();stop();try{was.ws&&was.ws.close()}catch(e){}
+ closePanel();
+ if(was.stash&&!was.host){const h=hook(was.game);try{h&&h.apply(JSON.parse(was.stash))}catch(e){}}
+ draw();if(ended){showScreen(true);msg('lv-msg',tx().ended)}}
+function start(game){
+ const t=tx(),loc=readLocal(game);if(!loc||!loc.obj||!Array.isArray(loc.obj.players))return msg('lv-msg',t.noGame);
+ msg('lv-msg','…');
+ fetch(C.apiUrl.replace(/\/+$/,'')+'/live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game:game,session:loc.obj})})
+  .then(r=>r.json().then(j=>({ok:r.ok,j}))).then(({ok,j})=>{
+   if(!ok||!j.code)return msg('lv-msg',ok?t.failed:t.cap);
+   L={code:j.code,game:game,host:true,token:j.hostToken,startedHere:true};save();msg('lv-msg','');
+   $('live').hidden=true;$('splash').hidden=true;show(game);L.openedGame=game;connect();
+   const w=setInterval(()=>{if(L&&L.got){clearInterval(w);openPanel()}else if(!L)clearInterval(w)},200)})
+  .catch(()=>msg('lv-msg',t.failed))}
+function join(code){
+ const t=tx();code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==4)return msg('lv-msg',t.bad);
+ msg('lv-msg','…');L={code:code,game:null,host:false};save();connect();
+ const w=setInterval(()=>{if(!L)clearInterval(w);else if(L.got){clearInterval(w);msg('lv-msg','')}},200)}
+
+addEventListener('DOMContentLoaded',function(){
+ const row=$('sp-live-row');if(row)row.hidden=false;draw();
+ $('sp-live').addEventListener('click',()=>{if(L&&L.got){$('splash').hidden=true;show(L.game);openPanel()}else showScreen(true)});
+ $('lv-back').addEventListener('click',()=>{showScreen(false);draw()});
+ $('lv-games').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(b)start(b.dataset.g)});
+ $('lv-joinform').addEventListener('submit',e=>{e.preventDefault();join($('lv-code').value)});
+ $('lb-main').addEventListener('click',openPanel);$('lp-close').addEventListener('click',closePanel);
+ $('lp-leave').addEventListener('click',()=>{if(confirm(tx().confirmLeave))endLocal(false)});
+ $('lp-end').addEventListener('click',()=>{if(confirm(tx().confirmEnd))send({t:'end'})});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('livepanel').hidden){e.stopPropagation();closePanel()}else if(!$('live').hidden){e.stopPropagation();showScreen(false)}}},true);
+ addEventListener('message',e=>{if(e.data&&e.data.fsLang)setTimeout(draw,0)});
+ document.querySelectorAll('.sp-lang button').forEach(b=>b.addEventListener('click',()=>setTimeout(draw,0)));
+ // the bar hides while the first screen is open; check now and then
+ setInterval(()=>{if(L&&(L.got||L.everGot)){const b=$('livebar'),h=!$('splash').hidden||!$('live').hidden;if(b.hidden!==h)b.hidden=h}},500);
+ // after a reload, go back into the session that was running
+ try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s&&s.code&&Date.now()-s.at<24*36e5){L={code:s.code,game:s.game,host:!!s.host,token:s.token,stash:s.stash,startedHere:!!s.host,openedGame:s.game};connect()}else if(s)localStorage.removeItem(SK)}catch(e){}
+});
+})();
 </script>
 <section id="history" aria-labelledby="h-title" hidden><div class="h-wrap">
 <div class="h-actions"><button type="button" id="h-back" data-h="back"></button></div>
