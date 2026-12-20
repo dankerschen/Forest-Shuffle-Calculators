@@ -110,6 +110,10 @@ for (const game of ['forest', 'moor', 'smoky']) {
     await rename(guest.page, game, idx, 'Cleopatra');
     await until(async () => (await players(host.page, game))?.includes('Cleopatra'), 'host sees the rename');
     assert.equal((await players(host.page, game)).length, n, 'no duplicate seats');
+    await guest.page.click('#lb-main'); await guest.page.waitForSelector('#livepanel:not([hidden])');
+    const empty = await guest.page.evaluate(() => [...document.querySelectorAll('#livepanel button')].filter((b) => b.offsetParent && !b.textContent.trim() && !b.getAttribute('aria-label')).length);
+    assert.equal(empty, 0, 'every visible button in the seat panel has a label');
+    assert.match(await guest.page.innerText('#lp-leave'), /\S/); await guest.page.click('#lp-x');
     assert.deepEqual(host.errs, []); assert.deepEqual(guest.errs, []);
     await host.ctx.close(); await guest.ctx.close();
   });

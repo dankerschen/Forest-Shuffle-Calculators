@@ -82,11 +82,15 @@ iframe{flex:1;width:100%;border:0;min-height:0}iframe[hidden]{display:none}
 .lp-head{position:sticky;top:-16px;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-16px -16px 0;padding:12px 16px 4px;background:var(--bar)}
 .lp-head h2{margin:0!important}
 #lp-x{min-width:44px;min-height:44px!important;font-size:18px!important;padding:0!important;border-radius:99px!important}
+#lp-leave,#lp-end{color:#a4262c!important;border-color:#a4262c!important;font-weight:700!important}
+#lp-end{background:#a4262c!important;color:#fff!important}
+[data-theme=dark] #lp-leave{color:#ff8a8f!important;border-color:#ff8a8f!important}
+.lp-btns{margin-top:18px!important;padding-top:14px;border-top:1px solid var(--line)}
 #lp-seats{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
 #lp-seats li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
 #lp-seats li span:first-child{flex:1;font-weight:600;overflow-wrap:anywhere}
 .lp-st{font-size:13px;opacity:.8}
-</style><script>window.FS_BUILD='4ec89130'</script><meta name="theme-color" content="#566b48"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Forest Shuffle"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body><script>window.FS_SYNC={"apiUrl": "https://forest-shuffle-calculators.dan-9d4.workers.dev"}</script>
+</style><script>window.FS_BUILD='4591f496'</script><meta name="theme-color" content="#566b48"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Forest Shuffle"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body><script>window.FS_SYNC={"apiUrl": "https://forest-shuffle-calculators.dan-9d4.workers.dev"}</script>
 <main id="splash" aria-labelledby="sp-title" hidden>
 <div class="sp-top"><div class="sp-lang" role="group" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="fr" lang="fr">FR</button><button type="button" data-l="de" lang="de">DE</button></div></div>
 <div class="sp-head"><p class="sp-eyebrow" data-t="eyebrow"></p><h1 id="sp-title" data-t="title"></h1><p data-t="prompt"></p></div>
@@ -142,7 +146,7 @@ addEventListener('DOMContentLoaded',function(){const sp=document.getElementById(
 <div class="lp-head"><h2 id="lp-title"></h2><button type="button" id="lp-x" aria-label="Close">✕</button></div><p class="lp-code" id="lp-code"></p><p id="lp-hint"></p>
 <ul id="lp-seats"></ul>
 <form class="lv-row" id="lp-add" autocomplete="off"><input id="lp-name" maxlength="40" autocomplete="off"><button type="submit" id="lp-addbtn"></button></form>
-<div class="lv-row"><button type="button" id="lp-close" data-l="close"></button><button type="button" id="lp-leave" data-l="leave"></button><button type="button" id="lp-end" data-l="end" hidden></button></div>
+<div class="lv-row lp-btns"><button type="button" id="lp-close" data-l="close"></button><button type="button" id="lp-leave" data-l="leave"></button><button type="button" id="lp-end" data-l="end" hidden></button></div>
 <p class="lv-msg" id="lp-msg" role="status" aria-live="polite"></p>
 </div></div>
 <script>
@@ -248,7 +252,7 @@ function applyRemote(loc){
 function showScreen(on){$('live').hidden=!on;if(on){$('lv-code').value='';draw();$('lv-back').focus()}}
 function draw(){
  const t=tx(),bar=$('livebar'),on=!!(L&&L.got||L&&L.everGot);
- document.querySelectorAll('#live [data-l]').forEach(e=>e.textContent=t[e.dataset.l]);
+ document.querySelectorAll('#live [data-l],#livepanel [data-l]').forEach(e=>e.textContent=t[e.dataset.l]);
  document.querySelectorAll('#lv-games button').forEach(b=>b.textContent=t[b.dataset.g]);
  $('lv-code').setAttribute('aria-label',t.join);
  const sp=$('sp-live');if(sp)sp.textContent=t.live;
@@ -262,11 +266,11 @@ function drawPanel(){
  L.remote.players.forEach((p,i)=>{const li=document.createElement('li'),c=L.claims[i],youSit=c===CID;
   const n=document.createElement('span');n.textContent=p.name||('#'+(i+1));li.appendChild(n);
   const st=document.createElement('span');st.className='lp-st';st.textContent=youSit?t.you:c?t.taken:t.free;li.appendChild(st);
-  const b=document.createElement('button');b.type='button';
+  let b=document.createElement('button');b.type='button';
   if(youSit){b.textContent=t.stand;b.onclick=()=>send({t:'claim',i:i,release:true})}
   else if(!c||L.host){b.textContent=t.sit;b.onclick=()=>{send({t:'claim',i:i});const h=hook(L.game);if(h&&h.focus)setTimeout(()=>h.focus(i),150);closePanel()}}
-  else b.disabled=true;
-  li.appendChild(b);ul.appendChild(li)});
+  else b=null;
+  if(b)li.appendChild(b);ul.appendChild(li)});
  $('lp-end').hidden=!L.host;
  $('lp-add').hidden=mine().length>0&&!L.host;$('lp-name').placeholder=t.yourName;$('lp-name').setAttribute('aria-label',t.yourName);$('lp-addbtn').textContent=t.addMe}
 function openPanel(){$('livepanel').hidden=false;drawPanel();$('lp-close').focus()}
