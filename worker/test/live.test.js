@@ -111,3 +111,17 @@ test('a guest adds their own player and sits in it; the roster is capped', async
   g.send({ t: 'add', player: 'nope' }); assert.equal((await g.next((m) => m.t === 'error')).code, 'invalid');
   host.ws.close(); g.ws.close();
 });
+
+test('a guest removes their own player; seats shift and claims follow; the host removing a player keeps seats with their people', async () => {
+  const { body } = await create('forest', sess(3));
+  const host = await join(body.code, 'host-00001', body.hostToken), g = await join(body.code, 'guest-0001'), h2 = await join(body.code, 'guest-0002');
+  g.send({ t: 'claim', i: 1 }); h2.send({ t: 'claim', i: 2 }); await host.next((m) => m.t === 'state' && m.claims[1] && m.claims[2]);
+  h2.send({ t: 'remove', i: 1 }); assert.equal((await h2.next((m) => m.t === 'error')).code, 'notyours');
+  g.send({ t: 'remove', i: 1 });
+  const s = await host.next((m) => m.t === 'state' && m.session.players.length === 2);
+  assert.deepEqual(s.session.players.map((p) => p.id), ['p0', 'p2']); assert.deepEqual(s.claims, { 1: 'guest-0002' });
+  host.send({ t: 'meta', session: { ...s.session, players: [s.session.players[1]] } });       // host removes seat 0: guest-0002 moves to seat 0
+  const s2 = await host.next((m) => m.t === 'state' && m.session.players.length === 1); assert.deepEqual(s2.claims, { 0: 'guest-0002' });
+  h2.send({ t: 'remove', i: 0 }); assert.equal((await h2.next((m) => m.t === 'error' && m.code === 'last')).code, 'last');
+  for (const c of [host, g, h2]) c.ws.close();
+});

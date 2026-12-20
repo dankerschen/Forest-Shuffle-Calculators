@@ -79,11 +79,25 @@ export class Room {
       if (!okSession(next)) return this.err(ws, 'full');
       for (const k of Object.keys(room.claims)) if (room.claims[k] === a.cid && !a.host) delete room.claims[k];
       room.session = next; room.claims[next.players.length - 1] = a.cid; room.rev++;
+    } else if (m.t === 'remove') {
+      const i = Number(m.i), n = room.session.players.length;
+      if (!Number.isInteger(i) || i < 0 || i >= n) return this.err(ws, 'seat');
+      if (!a.host && room.claims[i] !== a.cid) return this.err(ws, 'notyours');
+      if (n <= 1) return this.err(ws, 'last');
+      room.session = { ...room.session, players: room.session.players.filter((_, k) => k !== i) };
+      const claims = {}; for (const [k, v] of Object.entries(room.claims)) { const j = Number(k); if (j < i) claims[j] = v; else if (j > i) claims[j - 1] = v; }
+      room.claims = claims; room.rev++;
     } else if (m.t === 'meta') {
       if (!a.host) return this.err(ws, 'notyours');
       if (!okSession(m.session)) return this.err(ws, 'invalid');
-      room.session = m.session;
-      for (const k of Object.keys(room.claims)) if (Number(k) >= m.session.players.length) delete room.claims[k];
+      // seats keep their people when the host removes or reorders players: follow the player ids where there are some
+      const oldP = room.session.players, newP = m.session.players, claims = {};
+      for (const [k, v] of Object.entries(room.claims)) {
+        const id = oldP[Number(k)] && oldP[Number(k)].id;
+        const j = id ? newP.findIndex((p) => p && p.id === id) : (Number(k) < newP.length ? Number(k) : -1);
+        if (j >= 0) claims[j] = v;
+      }
+      room.session = m.session; room.claims = claims;
       room.rev++;
     } else if (m.t === 'end') {
       if (!a.host) return this.err(ws, 'notyours');

@@ -163,19 +163,19 @@ const T={
   notFound:'No session with this code.',failed:'Could not reach the sync server.',noGame:'Open this game once first.',bad:'Enter the 4 characters of the code.',
   panel:'Live session',hint:'Sit at a seat to enter your own scores. Everyone sees the changes at once.',free:'free',you:'you',sit:'Sit here',stand:'Stand up',taken:'taken',host_:'host',
   leave:'Leave',end:'End for everyone',confirmLeave:'Leave this session? A game you had on this device before joining comes back.',confirmEnd:'End the session for everyone?',
-  ended:'The session was ended.',online:n=>n+' online',reconnecting:'Reconnecting…',share:'Tell the others: Live session, Join, this code.',cap:'Session is full or too large.',copied:'Code copied.',addMe:'Add me as a player',yourName:'Your name',defName:n=>'Player '+n,full:'The session is full.'},
+  ended:'The session was ended.',online:n=>n+' online',reconnecting:'Reconnecting…',share:'Tell the others: Live session, Join, this code.',cap:'Session is full or too large.',copied:'Code copied.',roNote:n=>'Viewing '+n+' – read only. Sit at your own seat in the Live session list to edit.',roNone:'Pick your seat in the Live session list to start entering scores.',addMe:'Add me as a player',yourName:'Your name',defName:n=>'Player '+n,full:'The session is full.'},
  fr:{live:'Partie en direct',title:'Partie en direct',back:'Retour',close:'Fermer',host:'Organiser une partie',hostHint:'Chacun joue sur son téléphone et remplit son propre joueur. Choisissez le jeu : il part de la partie actuelle de cet appareil.',
   join:'Rejoindre une partie',joinHint:'Demandez le code à 4 caractères à l’organisateur.',joinBtn:'Rejoindre',forest:'Forêt Mixte',moor:'Dartmoor',smoky:'Smoky Mountains',
   notFound:'Aucune partie avec ce code.',failed:'Serveur de synchronisation injoignable.',noGame:'Ouvrez d’abord ce jeu une fois.',bad:'Saisissez les 4 caractères du code.',
   panel:'Partie en direct',hint:'Prenez une place pour saisir vos propres points. Tout le monde voit les changements tout de suite.',free:'libre',you:'vous',sit:'S’asseoir ici',stand:'Se lever',taken:'prise',host_:'organisateur',
   leave:'Quitter',end:'Terminer pour tous',confirmLeave:'Quitter cette partie ? La partie que vous aviez sur cet appareil avant de rejoindre revient.',confirmEnd:'Terminer la partie pour tout le monde ?',
-  ended:'La partie est terminée.',online:n=>n+' en ligne',reconnecting:'Reconnexion…',share:'Dites aux autres : Partie en direct, Rejoindre, ce code.',cap:'La partie est pleine ou trop grande.',copied:'Code copié.',addMe:'M’ajouter comme joueur',yourName:'Votre nom',defName:n=>'Joueur '+n,full:'La partie est complète.'},
+  ended:'La partie est terminée.',online:n=>n+' en ligne',reconnecting:'Reconnexion…',share:'Dites aux autres : Partie en direct, Rejoindre, ce code.',cap:'La partie est pleine ou trop grande.',copied:'Code copié.',roNote:n=>'Vous regardez '+n+' – lecture seule. Prenez votre place dans la liste de la partie en direct pour modifier.',roNone:'Choisissez votre place dans la liste de la partie en direct pour saisir des points.',addMe:'M’ajouter comme joueur',yourName:'Votre nom',defName:n=>'Joueur '+n,full:'La partie est complète.'},
  de:{live:'Live-Spiel',title:'Live-Spiel',back:'Zurück',close:'Schließen',host:'Spiel eröffnen',hostHint:'Alle spielen auf dem eigenen Handy und tragen ihren eigenen Spieler ein. Wähle das Spiel; es startet mit dem Stand auf diesem Gerät.',
   join:'Spiel beitreten',joinHint:'Frag den Gastgeber nach dem 4-stelligen Code.',joinBtn:'Beitreten',forest:'Mischwald',moor:'Dartmoor',smoky:'Smoky Mountains',
   notFound:'Kein Spiel mit diesem Code.',failed:'Sync-Server nicht erreichbar.',noGame:'Öffne dieses Spiel zuerst einmal.',bad:'Gib die 4 Zeichen des Codes ein.',
   panel:'Live-Spiel',hint:'Setz dich auf einen Platz, um deine eigenen Punkte einzutragen. Alle sehen die Änderungen sofort.',free:'frei',you:'du',sit:'Hier sitzen',stand:'Aufstehen',taken:'besetzt',host_:'Gastgeber',
   leave:'Verlassen',end:'Für alle beenden',confirmLeave:'Dieses Spiel verlassen? Ein Spiel, das vor dem Beitritt auf diesem Gerät lag, kommt zurück.',confirmEnd:'Das Spiel für alle beenden?',
-  ended:'Das Spiel wurde beendet.',online:n=>n+' online',reconnecting:'Verbinde neu…',share:'Sag den anderen: Live-Spiel, Beitreten, dieser Code.',cap:'Das Spiel ist voll oder zu groß.',copied:'Code kopiert.',addMe:'Mich als Spieler hinzufügen',yourName:'Dein Name',defName:n=>'Person '+n,full:'Das Spiel ist voll.'}};
+  ended:'Das Spiel wurde beendet.',online:n=>n+' online',reconnecting:'Verbinde neu…',share:'Sag den anderen: Live-Spiel, Beitreten, dieser Code.',cap:'Das Spiel ist voll oder zu groß.',copied:'Code kopiert.',roNote:n=>n+' wird nur angezeigt (schreibgeschützt). Setz dich in der Live-Liste auf deinen Platz, um zu bearbeiten.',roNone:'Wähle in der Live-Liste deinen Platz, um Punkte einzutragen.',addMe:'Mich als Spieler hinzufügen',yourName:'Dein Name',defName:n=>'Person '+n,full:'Das Spiel ist voll.'}};
 const tx=()=>T[lang]||T.en,$=id=>document.getElementById(id),SK='fs-live';
 let L=null,timer=null,rt=null,busyBlocked=false;
 function cid(){let c=null;try{c=localStorage.getItem('fs-live-cid')}catch(e){}
@@ -211,36 +211,60 @@ function onMsg(m){
  if(m.t==='ended'){endLocal(true);return}
  if(m.t!=='state')return;
  const first=!L.got,init=!L.everGot;L.got=true;L.everGot=true;L.offline=false;L.tries=0;
- L.remote=m.session;L.claims=m.claims||{};L.online=m.online||1;if(m.you)L.host=m.you.host;
+ const prevIds=L.remote?L.remote.players.map(p=>p.id).filter(Boolean):[];
+ L.remote=m.session;L.claims=m.claims||{};
+ {const now=new Set(L.remote.players.map(p=>p.id).filter(Boolean));L.gone=(L.gone||[]).concat(prevIds.filter(id=>!now.has(id)))}   // players removed by someone else
+L.online=m.online||1;if(m.you)L.host=m.you.host;
  if(first&&!L.game){L.game=m.game}
  if(first&&!init)L.lastStr=null;   // reconnected: compare again, so edits made while offline are sent
  if(init&&!L.stash&&!L.host){const l=readLocal(L.game);L.stash=l?l.str:null}
- if(init){const l=readLocal(L.game);L.lastStr=l?l.str:'';L.metaSig=l?metaSig(l.obj):'';L.known={};L.seen={};L.remote.players.forEach((p,i)=>{L.known[i]=canon(p);L.seen[p.id||('#'+i)]=1});
+ if(init){const l=readLocal(L.game);L.lastStr=l?l.str:'';L.metaSig=l?metaSig(l.obj):'';L.known={};L.seen={};L.rs=rosterSig(L.remote);L.remote.players.forEach((p,i)=>{L.known[i]=canon(p);L.seen[p.id||('#'+i)]=1});
   if(!L.host){if(L.openedGame!==L.game){enter()}}}
+ const rs=rosterSig(L.remote);if(!init&&L.rs&&L.rs!==rs){L.known={};L.remote.players.forEach((p,i)=>{L.known[i]=canon(p)})}L.rs=rs;
  for(let i=0;i<L.remote.players.length;i++)if(!sendable(i))L.known[i]=canon(L.remote.players[i]);
  L.dirty=true;save();draw();startTimer();tick();
  if(L.wantFocus&&mine().length){L.wantFocus=false;const h=hook(L.game),i=mine()[0];closePanel();if(h&&h.focus)setTimeout(()=>h.focus(i),300)}}
 function enter(){L.openedGame=L.game;$('splash').hidden=true;$('live').hidden=true;try{$('history').hidden=true}catch(e){}show(L.game);if(!mine().length)openPanel()}
 function startTimer(){if(!timer)timer=setInterval(tick,450)}
-function stop(){clearInterval(timer);timer=null;clearTimeout(rt)}
+function stop(){clearInterval(timer);timer=null;clearTimeout(rt);lock(null,false)}
+// A seat that is not yours is shown read-only: the scoring area is made inert and a note says why.
+function lock(g,on,text){
+ for(const k of ['forest','moor','smoky']){let d;try{d=$('f-'+k).contentDocument}catch(e){continue}if(!d)continue;
+  const want=on&&k===g,main=d.querySelector('main'),pm=d.getElementById('player-management');let note=d.getElementById('fs-ro-note');
+  if(main&&main.inert!==want)main.inert=want;const pw=want&&!(L&&L.host);if(pm&&pm.inert!==pw)pm.inert=pw;
+  if(want){if(!note&&main){note=d.createElement('p');note.id='fs-ro-note';note.setAttribute('role','status');note.style.cssText='margin:10px 14px;padding:10px 12px;border-radius:10px;background:#f3e3b8;color:#3b2f0b;font:600 14px/1.35 system-ui,sans-serif';main.parentNode.insertBefore(note,main)}
+   if(note&&note.textContent!==text)note.textContent=text}
+  else if(note)note.remove()}}
+function seatLock(){
+ if(!L||!L.remote||!L.got){lock(null,false);return}
+ const h=hook(L.game);if(!h||!h.active)return;const i=h.active(),t=tx();
+ if(i<0||sendable(i)){lock(L.game,false);return}
+ const p=L.remote.players[i];lock(L.game,true,mine().length||L.host?t.roNote((p&&p.name)||('#'+(i+1))):t.roNone)}
 
 function tick(){
  if(!L||!L.remote||!L.known)return;
  const loc=readLocal(L.game);if(!loc)return;
  if(loc.str!==L.lastStr){L.lastStr=loc.str;sendChanges(loc.obj)}
- if(L.dirty&&!busy(L.game))applyRemote(loc.obj)}
+ if(L.dirty&&!busy(L.game))applyRemote(loc.obj);
+ seatLock()}
 function sendChanges(o){
  if(!Array.isArray(o.players))return;
  if(L.host&&(o.players.length!==L.remote.players.length||rosterSig(o)!==rosterSig(L.remote)||metaSig(o)!==L.metaSig)){
   const out=clone(o);out.players.forEach((p,i)=>{if(L.claims[i]&&L.claims[i]!==CID&&L.remote.players[i])out.players[i]=L.remote.players[i]});
   L.metaSig=metaSig(o);send({t:'meta',session:out});out.players.forEach((p,i)=>{L.known[i]=canon(p)});return}
+ if(!L.host&&o.players.length<L.remote.players.length){
+  const ids=new Set(o.players.map(p=>p.id).filter(Boolean));let r=-1;
+  if(L.remote.players.every(p=>p.id)&&ids.size===o.players.length)r=L.remote.players.findIndex(p=>!ids.has(p.id));
+  else r=L.remote.players.findIndex((p,j)=>j>=o.players.length||canon(p)!==canon(o.players[j]));
+  if(r>=0&&L.claims[r]===CID){send({t:'remove',i:r});return}}
  if(!L.host&&o.players.length!==L.remote.players.length)L.dirty=true;
  o.players.forEach((p,i)=>{if(i<L.remote.players.length&&sendable(i)){const j=canon(p);if(j!==L.known[i]){L.known[i]=j;send({t:'seat',i:i,player:p})}}})}
 function applyRemote(loc){
  const h=hook(L.game);if(!h)return;
  let out;
  if(L.host){out=clone(loc);out.players.forEach((p,i)=>{if(!sendable(i)&&L.remote.players[i])out.players[i]=clone(L.remote.players[i])});
-  L.remote.players.forEach((p,i)=>{const k=p.id||('#'+i);if(!L.seen[k]&&i>=out.players.length){out.players.push(clone(p))}L.seen[k]=1})}
+  L.remote.players.forEach((p,i)=>{const k=p.id||('#'+i);if(!L.seen[k]&&i>=out.players.length){out.players.push(clone(p))}L.seen[k]=1});
+  if(L.gone&&L.gone.length){const g=new Set(L.gone);L.gone=[];if(out.players.length>1)out.players=out.players.filter(p=>!(p.id&&g.has(p.id)))}}
  else{out=clone(L.remote);DEV[L.game].forEach(k=>{if(k in loc)out[k]=loc[k]});
   mine().forEach(i=>{if(loc.players&&loc.players[i]&&out.players[i])out.players[i]=loc.players[i]})}
  L.dirty=false;

@@ -110,6 +110,22 @@ for (const game of ['forest', 'moor', 'smoky']) {
     await rename(guest.page, game, idx, 'Cleopatra');
     await until(async () => (await players(host.page, game))?.includes('Cleopatra'), 'host sees the rename');
     assert.equal((await players(host.page, game)).length, n, 'no duplicate seats');
+    // seats that are not yours are read-only; your own is editable
+    const gframe = guest.page.frames().filter((f) => f !== guest.page.mainFrame())[{ forest: 0, moor: 1, smoky: 2 }[game]];
+    const inertNow = () => gframe.evaluate(() => document.querySelector('main').inert);
+    await until(async () => (await inertNow()) === false, 'own seat is editable');
+    await gframe.evaluate((i) => __fsLive.focus(i), idx === 0 ? 1 : 0);
+    await until(async () => (await inertNow()) === true, 'someone else\'s seat is read-only');
+    assert.match(await gframe.evaluate(() => (document.getElementById('fs-ro-note') || {}).textContent || ''), /read only/);
+    await gframe.evaluate((i) => __fsLive.focus(i), idx);
+    await until(async () => (await inertNow()) === false, 'own seat editable again');
+    if (game !== 'smoky') {                                                                 // removing your own player (Smoky has no such button)
+      const before = (await players(host.page, game)).length;
+      await gframe.evaluate((g) => { g === 'forest' ? document.getElementById('remove-player').click() : removePlayer(); }, game);
+      await until(async () => (await players(host.page, game))?.length === before - 1 && !(await players(host.page, game)).includes('Cleopatra'), 'host sees the guest\'s player removed');
+      await until(async () => !(await players(guest.page, game)).includes('Cleopatra'), 'guest copy stays removed');
+      await guest.page.waitForTimeout(1200); assert.equal(await players(guest.page, game).then((a) => a.includes('Cleopatra')), false, 'it does not come back');
+    }
     await guest.page.click('#lb-main'); await guest.page.waitForSelector('#livepanel:not([hidden])');
     const empty = await guest.page.evaluate(() => [...document.querySelectorAll('#livepanel button')].filter((b) => b.offsetParent && !b.textContent.trim() && !b.getAttribute('aria-label')).length);
     assert.equal(empty, 0, 'every visible button in the seat panel has a label');
