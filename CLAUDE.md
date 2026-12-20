@@ -15,7 +15,7 @@ Hard rules from Dan:
 - All three share one layout, one look and one set of tools (language, rules notes, dark mode,
   session backup, BG Stats export).
 - Keep the page self-contained. No CDN, no tracking. A server is allowed only as an OPTIONAL layer (planned: Cloudflare
-  Worker on workers.dev with Google sign-in, sync and live sessions); the app must keep working fully without it.
+  Worker on workers.dev with recovery-key sync and live sessions); the app must keep working fully without it.
 
 ## Repo layout
 
@@ -100,6 +100,22 @@ The rebuild from a clean checkout was verified byte-identical to the last delive
 - The History screen (`#history`, opened from the splash) lives in `shell_template.html` with its own text table `T`
   (EN/FR/DE), like the splash. It has a filter by game, per-player stats, delete, and JSON export and import.
 - The button and its three strings are translated through `i18n_ui.py`.
+
+## Sync backend (optional, `worker/`)
+
+- A Cloudflare Worker + D1 database in `worker/` (own `package.json`; not part of the page build). Sign-in is a
+  **recovery key** (Dan skipped Google and e-mail; an e-mail code would need a domain): the device makes a 160-bit key,
+  the server stores only its SHA-256 hash as the user id, plus our own signed 30-day session token. `POST /sync` merges
+  game records in the `fs-history` format (last write by `savedAt` wins, deletion markers for 90 days). Details and deploy
+  steps: `worker/README.md`; Dan's click-by-click guide: `worker/SETUP-IN-PLAIN-ENGLISH.md`.
+- Tests: `cd worker && npm install && npm test` (Miniflare, 16 tests, no Cloudflare account needed) and
+  `npm run test:e2e` (the built page in Chromium against the real Worker; needs Playwright and a built page).
+- The sync UI is a "Sync across devices" section in the History screen (`shell_template.html`, script block `fsSync`). It
+  exists only when `tools/sync_config.json` has an `apiUrl` (the build then writes `window.FS_SYNC`); otherwise it removes
+  itself and the page behaves as before. Client state is in localStorage `fs-sync` (token, key, cursor, uploaded map,
+  pending deletes). The key is kept on the device so the session renews quietly; "Show my key" reveals it again.
+- Not done: deployment (needs Dan's workers.dev address in `sync_config.json`, and the Worker deployed), live sessions
+  (Durable Objects), IP rate limiting. D1 database id is already in `worker/wrangler.toml`.
 
 ## i18n (EN, FR, DE)
 
