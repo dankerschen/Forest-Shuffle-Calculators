@@ -19,15 +19,15 @@ def patch_shell(shell):
     shell = once(shell, '</style></head><body>', '</style>' + PWA_HEAD + '</head><body>', 'pwa head')
     return once(shell, '</script></body></html>', '</script>' + PWA_JS + '</body></html>', 'pwa register')
 
+exec(open(HERE + 'icon_art.py', encoding='utf-8').read())  # draw_icon_art(): oak seedling in the hero-art style
+_ART = []
+
 def _icon(size, maskable=False):
-    """Icon cut from art/icon_source.jpg (oak seedling photo, 1400x933).
-    Both icons use the full-height square centred on the seedling (its leaves stay inside the centre 80 %);
-    the plain one gets rounded corners, the maskable one is full bleed for the platform's own mask."""
-    src = Image.open(HERE + 'art/icon_source.jpg').convert('RGB')
-    k = src.width / 2000
-    side = src.height
-    x0 = int(1010 * k - side / 2); y0 = 0
-    sq = src.crop((x0, y0, x0 + side, y0 + side)).resize((size, size), Image.LANCZOS)
+    """Icon from the drawn oak seedling (tools/icon_art.py). Plain: rounded corners. Maskable: full bleed;
+    the seedling stays inside the centre 80 %, so the platform's own mask can crop it."""
+    if not _ART:
+        _ART.append(draw_icon_art(1536))
+    sq = _ART[0].resize((size, size), Image.LANCZOS)
     if maskable:
         return sq
     mask = Image.new('L', (size, size), 0)

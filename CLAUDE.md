@@ -32,6 +32,7 @@ tools/
   pwa.py                   manifest, icons, sw.js and the shell patch (head links + registration). The cache name is a hash of
                            index.html. patch_shell runs AFTER the NEWTHEME block in build.py, which cuts up to the last
                            `</script></body></html>`.
+icon_art.py               draws the app icon (oak seedling, ink and watercolour look) with Pillow; used by pwa.py
 b4_history.py            game side of the local history: "Save game to history" button, injected into all three games
 b4_credits.py            footer credits and the Lookout PDF links (DOCS dict)
   i18n_build.py            merges the dictionaries and embeds i18n_engine.js per game
