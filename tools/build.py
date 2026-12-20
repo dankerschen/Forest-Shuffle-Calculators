@@ -133,7 +133,7 @@ for _g in ['forest','moor','smoky']:
 frames=''.join(f'<iframe id="f-{k}" title="{t}" srcdoc="{html.escape(v,quote=True)}" hidden></iframe>' for k,v,t in
  [('forest',f,'Forest Shuffle base game'),('moor',m,'Forest Shuffle Dartmoor'),('smoky',s,'Forest Shuffle Smoky Mountains')])
 a=shell.index('<iframe id="f-forest"');b=shell.rindex('</iframe>')+9
-_out=shell[:a]+frames+shell[b:]
+_out,_bid=stamp(shell[:a]+frames+shell[b:])
 open(HERE+'../index.html','w',encoding='utf-8').write(_out)
-write_pwa(_out)
+write_pwa(_bid)
 print('built',len(shell[:a]+frames+shell[b:]))

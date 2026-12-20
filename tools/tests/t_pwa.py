@@ -16,14 +16,22 @@ for ic in man['icons']:
 check('maskable icon present',any(i.get('purpose')=='maskable' for i in man['icons']))
 idx=open(ROOT+'index.html',encoding='utf-8').read()
 sw=open(ROOT+'sw.js',encoding='utf-8').read()
-ver=hashlib.sha256(idx.encode('utf-8')).hexdigest()[:12]
-check('sw.js cache name matches index.html (run tools/build.py)',"'fs-%s'"%ver in sw)
+m=re.search(r"FS_BUILD='([a-f0-9]+)'",idx);ver=m.group(1) if m else ''
+check('index.html carries a build id',bool(ver))
+check('sw.js has the same build id (run tools/build.py)',"const BUILD = '%s'"%ver in sw)
+check('sw.js revalidates navigations',"cache: 'no-cache'" in sw)
 check('index links the manifest','rel="manifest"' in idx)
-check('index registers the worker',"serviceWorker.register('sw.js')" in idx)
+check('index registers the worker without HTTP caching of sw.js',"serviceWorker.register('sw.js',{updateViaCache:'none'})" in idx)
 check('every precached file exists',all(os.path.isfile(ROOT+f) for f in re.findall(r"'([^']+\.(?:html|png|webmanifest))'",sw.split('const FILES')[1].split(']')[0])))
 
+NEWREL=[False]
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
+    def do_GET(self):
+        if NEWREL[0] and self.path.split('?')[0]=='/sw.js':
+            body=open(ROOT+'sw.js','rb').read().replace(('BUILD = \'%s\''%ver).encode(),b"BUILD = 'zzzzzzzz'");
+            self.send_response(200);self.send_header('Content-Type','text/javascript');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body);return
+        return super().do_GET()
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=ROOT))
 threading.Thread(target=srv.serve_forever,daemon=True).start()
 U='http://127.0.0.1:%d/'%srv.server_address[1]
@@ -32,9 +40,20 @@ with sync_playwright() as p:
     b=p.chromium.launch();ctx=b.new_context();pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
     pg.goto(U+'#forest');pg.wait_for_timeout(2500);pg.reload();pg.wait_for_timeout(1000)
     check('worker controls the page',pg.evaluate("!!navigator.serviceWorker.controller"))
-    names=pg.evaluate("caches.keys()");check('one cache named fs-<hash>',names,['fs-'+ver])
+    names=pg.evaluate("caches.keys()");check('one cache named fs-<build>',names,['fs-'+ver])
     cached=pg.evaluate("caches.open('fs-%s').then(c=>c.keys()).then(r=>r.map(x=>x.url.split('/').pop()||'/'))"%ver)
     check('index.html cached','index.html' in cached);check('manifest cached','manifest.webmanifest' in cached)
+    # update button on the splash
+    pg.goto(U);pg.wait_for_timeout(1200)
+    check('splash shows the version',pg.inner_text('#sp-upd-msg'),'Version '+ver)
+    pg.click('#sp-upd');pg.wait_for_timeout(1200)
+    check('update: same version says latest',pg.inner_text('#sp-upd-msg'),'Version %s · You have the latest version.'%ver)
+    NEWREL[0]=True
+    with pg.expect_navigation(timeout=8000):pg.click('#sp-upd')
+    pg.wait_for_timeout(800)
+    check('update: new version reloads from the network',('?u=' in pg.url),True)
+    check('update: old caches were removed before the reload',pg.evaluate("caches.keys()").count('fs-'+ver)<=1,True)
+    NEWREL[0]=False;pg.wait_for_timeout(1500);pg.reload();pg.wait_for_timeout(800)
     ctx.set_offline(True)
     pg.goto(U+'?offline=1#moor');pg.wait_for_timeout(1500)
     check('offline: page title',pg.title(),'Forest Shuffle scoring')
