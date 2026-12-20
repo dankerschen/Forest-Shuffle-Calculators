@@ -33,11 +33,15 @@ def add_history(t, game, getter, after):
     return t[:i] + hist_js(game, getter, after) + t[i:]
 
 # BG Stats hand-off. A normal browser just navigates to the link. In an installed home-screen app (iOS) a redirect from
-# code does not reach the BG Stats app, only its web page, so there we show a real link to tap instead.
+# code does not reach the BG Stats app, only its web page. There the button tries window.open straight from the tap (no
+# confirm dialog first) and also leaves a real link to tap underneath as the fallback.
 BGOPEN_JS = r"""<script>
+function fsStandalone(){return window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)}
+// In the installed app a dialog would use up the tap that lets the page open BG Stats, so it is skipped there.
+function fsConfirmBG(m){return fsStandalone()?true:confirm(m)}
 function fsOpenBG(u){
- var sa=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
- if(!sa){location.href=u;return}
+ if(!fsStandalone()){location.href=u;return}
+ try{window.open(u,'_blank')}catch(e){}
  var box=document.getElementById('bg-open');
  if(!box){box=document.createElement('p');box.id='bg-open';box.setAttribute('role','status');box.setAttribute('aria-live','polite');
   var btn=document.getElementById('send')||document.querySelector('#bg-form button[type=submit]');var anchor=btn.closest('.export-actions')||btn.parentNode;anchor.insertAdjacentElement('afterend',box)}
