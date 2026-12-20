@@ -58,7 +58,7 @@ iframe{flex:1;width:100%;border:0;min-height:0}iframe[hidden]{display:none}
 .sp-hist{font:600 15px/1 system-ui,-apple-system,Segoe UI,sans-serif;min-height:44px;padding:10px 18px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;cursor:pointer}
 .sp-ver{margin:8px 0 0;text-align:center;font-size:13px;opacity:.8;min-height:1.3em}
 .sp-hist:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-</style><script>window.FS_BUILD='58b18343'</script><meta name="theme-color" content="#566b48"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Forest Shuffle"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body>
+</style><script>window.FS_BUILD='26431959'</script><meta name="theme-color" content="#566b48"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Forest Shuffle"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body>
 <main id="splash" aria-labelledby="sp-title" hidden>
 <div class="sp-top"><div class="sp-lang" role="group" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="fr" lang="fr">FR</button><button type="button" data-l="de" lang="de">DE</button></div></div>
 <div class="sp-head"><p class="sp-eyebrow" data-t="eyebrow"></p><h1 id="sp-title" data-t="title"></h1><p data-t="prompt"></p></div>
@@ -103,6 +103,7 @@ addEventListener('DOMContentLoaded',function(){const sp=document.getElementById(
 <div class="h-filter" role="group" id="h-filter"><button type="button" data-f="all"></button><button type="button" data-f="forest"></button><button type="button" data-f="moor"></button><button type="button" data-f="smoky"></button></div>
 <h2 data-h="players"></h2><div id="h-stats"></div>
 <h2 data-h="games"></h2><ul class="h-list" id="h-list"></ul>
+<h2 class="h-sync-only" data-h="sync"></h2><div class="h-sync-only" id="h-sync"></div>
 <h2 data-h="data"></h2>
 <div class="h-actions"><button type="button" id="h-export" data-h="export"></button><label class="h-file"><input type="file" id="h-import" accept=".json,application/json" hidden><span data-h="import"></span></label><button type="button" id="h-clear" data-h="clear"></button></div>
 <p class="h-empty" id="h-msg" role="status" aria-live="polite"></p>
@@ -111,15 +112,15 @@ addEventListener('DOMContentLoaded',function(){const sp=document.getElementById(
 // History: finished games saved from the three games (localStorage 'fs-history'). Local only.
 (function(){
 const HK='fs-history',T={
- en:{back:'Back',title:'History',all:'All',players:'Players',games:'Games',data:'Your data',export:'Export JSON',import:'Import JSON',clear:'Delete all',
+ en:{sync:'Sync across devices',back:'Back',title:'History',all:'All',players:'Players',games:'Games',data:'Your data',export:'Export JSON',import:'Import JSON',clear:'Delete all',
   none:'No games saved yet. Open a game and use “Save game to history”.',pl:'Player',gp:'Played',w:'Wins',best:'Best',avg:'Avg',del:'Delete',
   confirmDel:'Delete this game from the history?',confirmClear:'Delete the whole history? This cannot be undone.',
   imported:n=>n+' game(s) imported.',bad:'This file is not a Forest Shuffle history.',solo:'solo',forest:'Forest Shuffle',moor:'Dartmoor',smoky:'Smoky Mountains'},
- fr:{back:'Retour',title:'Historique',all:'Tous',players:'Joueurs',games:'Parties',data:'Vos données',export:'Exporter en JSON',import:'Importer un JSON',clear:'Tout supprimer',
+ fr:{sync:'Synchronisation entre appareils',back:'Retour',title:'Historique',all:'Tous',players:'Joueurs',games:'Parties',data:'Vos données',export:'Exporter en JSON',import:'Importer un JSON',clear:'Tout supprimer',
   none:'Aucune partie enregistrée. Ouvrez un jeu et utilisez « Enregistrer la partie dans l’historique ».',pl:'Joueur',gp:'Parties',w:'Vict.',best:'Record',avg:'Moy.',del:'Supprimer',
   confirmDel:'Supprimer cette partie de l’historique ?',confirmClear:'Supprimer tout l’historique ? Cette action est irréversible.',
   imported:n=>n+' partie(s) importée(s).',bad:'Ce fichier n’est pas un historique Forêt Mixte.',solo:'solo',forest:'Forêt Mixte',moor:'Dartmoor',smoky:'Smoky Mountains'},
- de:{back:'Zurück',title:'Verlauf',all:'Alle',players:'Spieler',games:'Partien',data:'Deine Daten',export:'Als JSON exportieren',import:'JSON importieren',clear:'Alles löschen',
+ de:{sync:'Auf allen Geräten synchronisieren',back:'Zurück',title:'Verlauf',all:'Alle',players:'Spieler',games:'Partien',data:'Deine Daten',export:'Als JSON exportieren',import:'JSON importieren',clear:'Alles löschen',
   none:'Noch keine Partie gespeichert. Öffne ein Spiel und wähle „Spiel im Verlauf speichern“.',pl:'Spieler',gp:'Partien',w:'Siege',best:'Bestwert',avg:'Ø',del:'Löschen',
   confirmDel:'Diese Partie aus dem Verlauf löschen?',confirmClear:'Den ganzen Verlauf löschen? Das lässt sich nicht rückgängig machen.',
   imported:n=>n+' Partie(n) importiert.',bad:'Diese Datei ist kein Mischwald-Verlauf.',solo:'Solo',forest:'Mischwald',moor:'Dartmoor',smoky:'Smoky Mountains'}};
@@ -142,11 +143,12 @@ function render(){const t=tx(),H=document.getElementById('history');
  const tb=el('table','h-table'),hd=el('tr');[t.pl,t.gp,t.w,t.best,t.avg].forEach(x=>hd.appendChild(el('th',null,x)));tb.appendChild(hd);
  rows.forEach(r=>{const tr=el('tr');[r.name,r.n,r.w,r.best,(r.sum/r.n).toFixed(1)].forEach(x=>tr.appendChild(el('td',null,x)));tb.appendChild(tr)});st.appendChild(tb);
  all.forEach(g=>{const li=el('li','h-game'),hd=el('header');const left=el('span');left.appendChild(el('span','h-g',t[g.game]||g.game));left.appendChild(document.createTextNode(' · '+fmt(g.date)+(g.location?' · '+g.location:'')+(g.players.length===1?' · '+t.solo:'')));
-  hd.appendChild(left);const d=el('button','h-del',t.del);d.type='button';d.addEventListener('click',()=>{if(confirm(t.confirmDel)){write(read().filter(x=>!(x.id===g.id&&x.game===g.game)));render()}});hd.appendChild(d);li.appendChild(hd);
+  hd.appendChild(left);const d=el('button','h-del',t.del);d.type='button';d.addEventListener('click',()=>{if(confirm(t.confirmDel)){write(read().filter(x=>!(x.id===g.id&&x.game===g.game)));if(window.fsSync)window.fsSync.deleted([{game:g.game,id:g.id}]);render()}});hd.appendChild(d);li.appendChild(hd);
   const ol=el('ol');g.players.slice().sort((a,b)=>b.score-a.score).forEach(p=>{const r=el('li',p.winner&&g.players.length>1?'win':'');r.appendChild(el('span',null,(p.winner&&g.players.length>1?'🏆 ':'')+p.name));r.appendChild(el('span',null,p.score));ol.appendChild(r)});
   li.appendChild(ol);ls.appendChild(li)})}
 function valid(g){return g&&typeof g.id==='string'&&G.includes(g.game)&&typeof g.date==='string'&&Array.isArray(g.players)&&g.players.length&&g.players.every(p=>p&&typeof p.name==='string'&&typeof p.score==='number')}
-function open(){document.getElementById('history').hidden=false;document.getElementById('h-msg').textContent='';render();document.getElementById('h-back').focus()}
+window.fsHist={read:read,write:write,render:render,isOpen:()=>!document.getElementById('history').hidden};
+function open(){document.getElementById('history').hidden=false;document.getElementById('h-msg').textContent='';render();document.getElementById('h-back').focus();if(window.fsSync)window.fsSync.opened()}
 function close(){document.getElementById('history').hidden=true;if(window.hCount)window.hCount()}
 addEventListener('DOMContentLoaded',function(){
  window.hCount();
@@ -158,7 +160,7 @@ addEventListener('DOMContentLoaded',function(){
  document.getElementById('h-import').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=tx(),m=document.getElementById('h-msg');
   f.text().then(s=>{const o=JSON.parse(s),arr=Array.isArray(o)?o:o&&o.games;if(!Array.isArray(arr))throw 0;const ok=arr.filter(valid);if(!ok.length&&arr.length)throw 0;
    const cur=read();let n=0;ok.forEach(g=>{const i=cur.findIndex(x=>x.id===g.id&&x.game===g.game);if(i<0){cur.push(g);n++}else if((g.savedAt||0)>(cur[i].savedAt||0)){cur[i]=g;n++}});write(cur);render();m.textContent=t.imported(n)}).catch(()=>{m.textContent=t.bad})});
- document.getElementById('h-clear').addEventListener('click',()=>{if(confirm(tx().confirmClear)){write([]);render()}});
+ document.getElementById('h-clear').addEventListener('click',()=>{if(confirm(tx().confirmClear)){const old=read();write([]);if(window.fsSync)window.fsSync.deleted(old.map(x=>({game:x.game,id:x.id})));render()}});
  addEventListener('message',function(e){if(e.data&&e.data.fsLang&&!document.getElementById('history').hidden)setTimeout(render,0)});
  document.querySelectorAll('.sp-lang button').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{window.hCount();if(!document.getElementById('history').hidden)render()},0)));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('history').hidden){e.stopPropagation();close()}},true)});
@@ -184,6 +186,95 @@ async function check(){state='checking';show();
  catch(e){state='off';show()}}
 addEventListener('DOMContentLoaded',function(){const b=document.getElementById('sp-upd');if(b)b.addEventListener('click',check);show()});
 addEventListener('message',function(e){if(e.data&&e.data.fsLang)setTimeout(show,0)});
+})();
+</script>
+<script>
+// Optional sync (Cloudflare Worker, see worker/). Exists only when the build has a sync_config.json with a Worker
+// address and a Google client ID; otherwise this block removes its own section and does nothing. Google's sign-in
+// script is loaded only after the person taps "Sign in with Google", never on page load.
+(function(){
+const C=window.FS_SYNC;
+if(!C||!C.apiUrl||!C.googleClientId){document.querySelectorAll('.h-sync-only').forEach(e=>e.remove());return}
+const SK='fs-sync';
+const S={
+ en:{intro:'Sign in to keep your history on all your devices. The scorer works fine without it.',privacy:'Only Google’s anonymous user ID and your saved games are stored. No e-mail address, no name.',signIn:'Sign in with Google',
+  loading:'Loading Google sign-in…',gsiFail:'Could not load Google sign-in. Check your connection and try again.',signInFail:'Sign-in failed. Please try again.',
+  signedIn:'Signed in.',last:'Last sync',never:'not yet',syncNow:'Sync now',signOut:'Sign out',delAcc:'Delete my account and data',
+  syncing:'Syncing…',done:(u,d,r)=>'Synced: '+u+' sent, '+d+' received'+(r?', '+r+' removed':'')+'.',offline:'Cannot reach the sync server. It will retry later.',
+  expired:'Your sign-in has expired. Please sign in again.',confirmDelAcc:'Delete your account and all games stored online? Games on this device are kept.',accDeleted:'Account deleted. Games on this device are kept.'},
+ fr:{intro:'Connectez-vous pour garder votre historique sur tous vos appareils. Le calculateur fonctionne très bien sans.',privacy:'Seuls l’identifiant anonyme Google et vos parties enregistrées sont stockés. Pas d’e-mail, pas de nom.',signIn:'Se connecter avec Google',
+  loading:'Chargement de la connexion Google…',gsiFail:'Impossible de charger la connexion Google. Vérifiez votre connexion et réessayez.',signInFail:'Échec de la connexion. Veuillez réessayer.',
+  signedIn:'Connecté.',last:'Dernière synchro',never:'jamais',syncNow:'Synchroniser',signOut:'Se déconnecter',delAcc:'Supprimer mon compte et mes données',
+  syncing:'Synchronisation…',done:(u,d,r)=>'Synchronisé : '+u+' envoyée(s), '+d+' reçue(s)'+(r?', '+r+' supprimée(s)':'')+'.',offline:'Serveur de synchronisation injoignable. Nouvel essai plus tard.',
+  expired:'Votre connexion a expiré. Veuillez vous reconnecter.',confirmDelAcc:'Supprimer votre compte et toutes les parties stockées en ligne ? Les parties sur cet appareil sont conservées.',accDeleted:'Compte supprimé. Les parties sur cet appareil sont conservées.'},
+ de:{intro:'Melde dich an, um deinen Verlauf auf allen Geräten zu behalten. Der Rechner funktioniert auch ohne.',privacy:'Gespeichert werden nur Googles anonyme Nutzer-ID und deine gespeicherten Partien. Keine E-Mail-Adresse, kein Name.',signIn:'Mit Google anmelden',
+  loading:'Google-Anmeldung wird geladen…',gsiFail:'Google-Anmeldung konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.',signInFail:'Anmeldung fehlgeschlagen. Bitte erneut versuchen.',
+  signedIn:'Angemeldet.',last:'Letzte Synchronisierung',never:'noch nie',syncNow:'Jetzt synchronisieren',signOut:'Abmelden',delAcc:'Mein Konto und meine Daten löschen',
+  syncing:'Synchronisiere…',done:(u,d,r)=>'Synchronisiert: '+u+' gesendet, '+d+' empfangen'+(r?', '+r+' entfernt':'')+'.',offline:'Synchronisierungsserver nicht erreichbar. Später neuer Versuch.',
+  expired:'Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an.',confirmDelAcc:'Dein Konto und alle online gespeicherten Partien löschen? Partien auf diesem Gerät bleiben erhalten.',accDeleted:'Konto gelöscht. Partien auf diesem Gerät bleiben erhalten.'}};
+const tx=()=>S[lang]||S.en;
+const st=()=>{try{return JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){return{}}};
+const put=o=>{try{localStorage.setItem(SK,JSON.stringify(o))}catch(e){}};
+const subOf=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||''}catch(e){return''}};
+let msg='',gsiShown=false,busy=false,timer=null;
+function el(tag,text,attrs){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(attrs)Object.assign(e,attrs);return e}
+function key(r){return r.game+'/'+r.id}
+// Same limits as the Worker; a record that would be refused is cleaned (names cut) or skipped so one bad game cannot block the rest.
+function clean(r){if(!r||!r.id||String(r.id).length>80||!r.date||!/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d)?$/.test(r.date)||!Array.isArray(r.players)||!r.players.length||r.players.length>12)return null;
+ const players=[];for(const p of r.players){const name=String(p.name||'').trim().slice(0,60);if(!name||!Number.isInteger(p.score)||Math.abs(p.score)>100000)return null;
+  const q={name:name,score:p.score,winner:!!p.winner};if(Number.isInteger(p.rank)&&p.rank>=1&&p.rank<=12)q.rank=p.rank;players.push(q)}
+ const o={id:String(r.id),game:r.game,date:r.date,savedAt:Number.isFinite(r.savedAt)?r.savedAt:Date.now(),players:players};
+ if(r.location)o.location=String(r.location).slice(0,100);if(Number.isFinite(r.durationMin)&&r.durationMin>=0&&r.durationMin<=1440)o.durationMin=r.durationMin;return o}
+async function api(path,method,body){const s=st();
+ const r=await fetch(C.apiUrl+path,{method:method||'POST',headers:Object.assign({'Content-Type':'application/json'},s.token?{Authorization:'Bearer '+s.token}:{}),body:body===undefined?undefined:JSON.stringify(body)});
+ if(r.status===401&&s.token){signOutLocal();const e=new Error('401');e.code=401;throw e}
+ let j={};try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error(j.error||('HTTP '+r.status));e.code=r.status;throw e}return j}
+function signOutLocal(keep){const s=st();put({sub:s.sub,up:s.up,cursor:s.cursor,del:s.del});gsiShown=false}
+function setMsg(k,arg){msg=k?(typeof tx()[k]==='function'?tx()[k].apply(null,arg||[]):tx()[k]):'';draw()}
+async function run(){const s0=st();if(!s0.token||busy)return;
+ if(s0.exp&&s0.exp<Date.now()){signOutLocal();setMsg('expired');return}
+ busy=true;setMsg('syncing');
+ try{const H=window.fsHist,s=st(),up=Object.assign({},s.up),dels=(s.del||[]).slice();let cursor=s.cursor||0;
+  const send=[];H.read().forEach(r=>{const c=clean(r);if(c&&up[key(r)]!==r.savedAt)send.push(c)});
+  const batches=[];let gi=0,di=0;do{batches.push({games:send.slice(gi,gi+150),deletes:dels.slice(di,di+50)});gi+=150;di+=50}while(gi<send.length||di<dels.length);
+  const incoming=new Map(),gone=new Map();let res;
+  const take=x=>{(x.games||[]).forEach(g=>incoming.set(key(g),g));(x.deleted||[]).forEach(d=>{gone.set(key(d),d);incoming.delete(key(d))});(x.games||[]).forEach(g=>gone.delete(key(g)));cursor=x.cursor}
+  for(const b of batches){res=await api('/sync','POST',{since:cursor,games:b.games,deletes:b.deletes});b.games.forEach(r=>{up[key(r)]=r.savedAt});take(res)}
+  while(res.more){res=await api('/sync','POST',{since:cursor});take(res)}
+  let local=H.read(),got=0,removed=0;
+  incoming.forEach((g,k)=>{const i=local.findIndex(x=>key(x)===k);if(i<0){local.push(g);got++}else if(g.savedAt>local[i].savedAt){local[i]=g;got++}up[k]=g.savedAt});
+  gone.forEach((d,k)=>{const n=local.length;local=local.filter(x=>key(x)!==k);if(local.length<n)removed++;delete up[k]});
+  H.write(local);
+  const now=st();put(Object.assign(now,{up:up,cursor:cursor,del:(now.del||[]).filter(d=>!dels.some(x=>x.game===d.game&&x.id===d.id)),last:Date.now()}));
+  busy=false;setMsg('done',[send.length,got,removed]);if(H.isOpen())H.render()}
+ catch(e){busy=false;if(e.code===401)setMsg('expired');else setMsg('offline')}}
+function later(ms){clearTimeout(timer);timer=setTimeout(run,ms)}
+async function loadGsi(){if(window.google&&google.accounts&&google.accounts.id)return;
+ await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=res;s.onerror=()=>rej(new Error('gsi'));document.head.appendChild(s)})}
+async function onCred(resp){try{const j=await api('/auth/google','POST',{idToken:resp.credential});const s=st(),sub=subOf(j.token);
+  const same=!s.sub||s.sub===sub;put({token:j.token,exp:Date.now()+(j.expiresInDays||30)*864e5,sub:sub,cursor:same?s.cursor:0,up:same?s.up:{},del:same?s.del:[],last:same?s.last:0});
+  gsiShown=false;setMsg('');run()}catch(e){setMsg('signInFail')}}
+async function startSignIn(){setMsg('loading');
+ try{await loadGsi();google.accounts.id.initialize({client_id:C.googleClientId,callback:onCred,auto_select:false});gsiShown=true;msg='';draw();
+  google.accounts.id.renderButton(document.getElementById('h-gbtn'),{theme:'outline',size:'large',text:'signin_with',locale:lang})}
+ catch(e){setMsg('gsiFail')}}
+function draw(){const box=document.getElementById('h-sync');if(!box)return;const t=tx(),s=st();box.textContent='';
+ if(!s.token){box.appendChild(el('p',t.intro,{className:'h-empty'}));
+  if(!gsiShown){const b=el('button',t.signIn,{type:'button',id:'h-signin'});b.addEventListener('click',startSignIn);box.appendChild(b)}
+  box.appendChild(el('div',null,{id:'h-gbtn'}));box.appendChild(el('p',t.privacy,{className:'h-empty'}))}
+ else{box.appendChild(el('p',t.signedIn+' '+t.last+': '+(s.last?new Date(s.last).toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'}):t.never),{className:'h-empty'}));
+  const row=el('div');row.className='h-actions';
+  [['h-syncnow',t.syncNow,()=>run()],['h-signout',t.signOut,()=>{signOutLocal();setMsg('')}],['h-delacc',t.delAcc,async()=>{if(!confirm(t.confirmDelAcc))return;
+    try{await api('/account','DELETE');const s2=st();put({});setMsg('accDeleted')}catch(e){setMsg('offline')}}]].forEach(a=>{const b=el('button',a[1],{type:'button',id:a[0]});b.addEventListener('click',a[2]);row.appendChild(b)});
+  box.appendChild(row);box.appendChild(el('p',t.privacy,{className:'h-empty'}))}
+ if(msg)box.appendChild(el('p',msg,{className:'h-empty'})).setAttribute('role','status')}
+window.fsSync={
+ opened(){draw();run()},
+ deleted(list){const s=st(),d=(s.del||[]).concat(list).slice(-500);put(Object.assign(s,{del:d}));if(s.token)later(500)}};
+addEventListener('storage',e=>{if(e.key==='fs-history'&&st().token)later(3000)});
+addEventListener('online',()=>later(500));
+addEventListener('message',e=>{if(e.data&&e.data.fsLang)setTimeout(draw,0)});
+addEventListener('DOMContentLoaded',function(){draw();if(st().token)later(1500)});
 })();
 </script>
 <iframe id="f-forest" title="Forest Shuffle base game" srcdoc="&lt;!DOCTYPE html&gt;

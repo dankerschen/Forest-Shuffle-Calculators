@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Optional sync backend for the Forest Shuffle scorer (Cloudflare Worker + D1). The scorer works fully without it.",
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --test test/worker.test.js",
+    "test:e2e": "node --test test/e2e.test.js",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "migrate:local": "wrangler d1 migrations apply forest-shuffle --local",

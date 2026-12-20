@@ -3,8 +3,8 @@
 A small Cloudflare Worker with a D1 database. It lets signed-in people keep their game history on every device.
 The scorer works fully without it: nothing here is needed to score a game, and the page never depends on it.
 
-**Status:** backend and tests are done. The sign-in button and sync in the scorer itself are not built yet, and live
-sessions (Durable Objects) come after that.
+**Status:** backend, tests and the sign-in/sync section in the scorer are done. Not deployed yet. Live sessions
+(Durable Objects) come after that. A click-by-click guide for the owner: `SETUP-IN-PLAIN-ENGLISH.md`.
 
 ## What it stores
 
@@ -32,6 +32,7 @@ cd worker && npm install && npm test
 ```
 
 The tests run the Worker in a local copy of Cloudflare's runtime with a real D1 database and a fake Google key server.
+`npm run test:e2e` additionally drives the built page in Chromium against the Worker (needs Playwright).
 
 ## Deploy (needs your Cloudflare account; not done yet)
 

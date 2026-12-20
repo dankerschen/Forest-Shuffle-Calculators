@@ -125,6 +125,10 @@ if "const dark=matchMedia('(prefers-color-scheme: dark)');" in shell:
     a_=shell.index("const dark=matchMedia('(prefers-color-scheme: dark)');");b_=shell.index('</script></body></html>')
     shell=shell[:a_]+NEWTHEME+shell[b_:]
 
+import json as _json
+_cfg=_json.load(open(HERE+'sync_config.json',encoding='utf-8'))
+if _cfg.get('apiUrl') and _cfg.get('googleClientId'):  # sync UI exists only once a Worker address and Google client ID are set
+    shell=once(shell,'</style>','</style><script>window.FS_SYNC='+_json.dumps({'apiUrl':_cfg['apiUrl'].rstrip('/'),'googleClientId':_cfg['googleClientId']})+'</script>','sync cfg')
 shell=patch_shell(shell)  # after the theme/lang patch above, which cuts everything up to the last </script></body></html>
 # splash tiles: small copies of the hero art (tools/art/splash_*.webp), embedded so the page stays self-contained
 import base64 as _b64

@@ -107,9 +107,14 @@ The rebuild from a clean checkout was verified byte-identical to the last delive
   (ID token checked against Google's keys, only the `sub` is stored), our own signed 30-day session token, and
   `POST /sync` that merges game records in the `fs-history` format (last write by `savedAt` wins, deletion markers
   for 90 days). Details and deploy steps: `worker/README.md`.
-- Tests: `cd worker && npm install && npm test` (Miniflare, 13 tests, no Cloudflare account needed).
-- Not built yet: the sign-in and sync UI in the scorer, live sessions (Durable Objects), deployment. Dan will reuse
-  his existing Google client; address on workers.dev.
+- Tests: `cd worker && npm install && npm test` (Miniflare, 13 tests, no Cloudflare account needed) and
+  `npm run test:e2e` (the built page in Chromium against the real Worker, fake Google; needs Playwright and a built page).
+- The sync UI is built: a "Sync across devices" section in the History screen (`shell_template.html`, script block
+  `fsSync`). It exists only when `tools/sync_config.json` has both `apiUrl` and `googleClientId` (the build then writes
+  `window.FS_SYNC`); otherwise it removes itself and the page behaves as before. Google's sign-in script is loaded only
+  after the person taps the button. Client state is in localStorage `fs-sync` (token, cursor, uploaded map, pending deletes).
+- Not done: deployment (Dan: see `worker/SETUP-IN-PLAIN-ENGLISH.md`; needs his D1 database id, Google client ID,
+  workers.dev address in `wrangler.toml` and `sync_config.json`), live sessions (Durable Objects).
 
 ## i18n (EN, FR, DE)
 
