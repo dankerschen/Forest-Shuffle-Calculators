@@ -19,7 +19,8 @@ const server = http.createServer((req, res) => {
   const f = ROOT + (new URL(req.url, ORIGIN).pathname.replace(/^\/+/, '') || 'index.html');
   if (!existsSync(f) || f.includes('..')) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'Content-Type': f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' });
-  res.end(readFileSync(f));
+  // serve the page without its built-in sync address, so each test decides whether sync exists and where it points
+  res.end(f.endsWith('index.html') ? readFileSync(f, 'utf8').replace(/<script>window\.FS_SYNC=\{[^<]*\}<\/script>/, '') : readFileSync(f));
 });
 await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 
