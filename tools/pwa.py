@@ -41,6 +41,11 @@ def _icon(size, maskable=False):
 def write_pwa(index_text):
     root = HERE + '../'
     def png(name, im):
+        # 256-colour palette keeps the 512 px icons small (photographic art is about 570 KB as truecolour)
+        if im.mode == 'RGBA':
+            im = im.quantize(256, method=Image.FASTOCTREE)
+        else:
+            im = im.quantize(256)
         im.save(root + name, 'PNG', optimize=True)
     png('icon-192.png', _icon(192)); png('icon-512.png', _icon(512))
     png('icon-maskable-512.png', _icon(512, True))
