@@ -30,6 +30,34 @@ iframe{flex:1;width:100%;border:0;min-height:0}iframe[hidden]{display:none}
 .sp-game.last{border-color:var(--accent)}
 .sp-foot{max-width:1080px;margin:auto 0 0;padding-top:24px;font:400 12px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;text-align:center;opacity:.65}
 @media(prefers-reduced-motion:reduce){#splash,.sp-game{transition:none}.sp-game:hover{transform:none}}
+
+/* history screen */
+#history{position:fixed;inset:0;z-index:12;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 32px;background:var(--bar);color:var(--ink)}
+#history[hidden]{display:none}
+.h-wrap{max-width:760px;margin:0 auto}
+#history h1{font:700 26px/1.2 Georgia,'Times New Roman',serif;margin:8px 0 14px}
+#history h2{font:700 15px/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin:22px 0 8px;color:var(--accent)}
+#history button,.h-file{font:600 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;min-height:40px;padding:8px 14px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+#history button[aria-pressed=true]{background:var(--accent);color:var(--bar);border-color:var(--accent)}
+#history button:focus-visible,.h-file:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.h-filter,.h-actions{display:flex;flex-wrap:wrap;gap:8px}
+.h-file{display:inline-flex;align-items:center}
+.h-table{width:100%;border-collapse:collapse;font-size:15px}
+.h-table th,.h-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+.h-table th:first-child,.h-table td:first-child{text-align:left}
+.h-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.h-game{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft)}
+.h-game header{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:14px}
+.h-game .h-g{font-weight:700}
+.h-game ol{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:2px}
+.h-game li{display:flex;justify-content:space-between;gap:12px}
+.h-game li.win{font-weight:700}
+.h-del{min-height:32px!important;padding:4px 10px!important;font-size:13px!important}
+.h-empty{opacity:.75;margin:8px 0}
+.sp-histrow{margin:18px 0 0;text-align:center}
+.sp-hist{font:600 15px/1 system-ui,-apple-system,Segoe UI,sans-serif;min-height:44px;padding:10px 18px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.sp-ver{margin:8px 0 0;text-align:center;font-size:13px;opacity:.8;min-height:1.3em}
+.sp-hist:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </style></head><body>
 <main id="splash" aria-labelledby="sp-title" hidden>
 <div class="sp-top"><div class="sp-lang" role="group" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="fr" lang="fr">FR</button><button type="button" data-l="de" lang="de">DE</button></div></div>
@@ -39,15 +67,18 @@ iframe{flex:1;width:100%;border:0;min-height:0}iframe[hidden]{display:none}
 <li><button type="button" class="sp-game" data-g="moor"><img src="__SPLASH_moor__" alt="" width="600" height="238"><span class="sp-label"><span class="sp-name" data-t="moor"></span><span class="sp-sub" data-t="moor_sub"></span><span class="sp-last" data-t="last"></span></span></button></li>
 <li><button type="button" class="sp-game" data-g="smoky"><img src="__SPLASH_smoky__" alt="" width="600" height="238"><span class="sp-label"><span class="sp-name" data-t="smoky"></span><span class="sp-sub" data-t="smoky_sub"></span><span class="sp-last" data-t="last"></span></span></button></li>
 </ul>
+<p class="sp-histrow"><button type="button" class="sp-hist" id="sp-hist"><span data-t="hist"></span> <span id="sp-hist-n"></span></button></p>
+<p class="sp-histrow"><button type="button" class="sp-hist" id="sp-upd" data-t="upd"></button></p>
+<p class="sp-ver" id="sp-upd-msg" role="status" aria-live="polite"></p>
 <p class="sp-foot" data-t="foot"></p>
 </main>
 <script>
 // Splash: decided before the main script rewrites the address. A game in the address (#forest, #moor, #smoky) skips it.
 const SPLASH_ON=!['forest','moor','smoky'].includes(location.hash.slice(1));
 const SP_T={
- en:{eyebrow:'Unofficial scoring aid',title:'Forest Shuffle scoring',prompt:'Choose your game',forest:'Forest Shuffle',forest_sub:'Base game · Alpine · Woodland Edge · Exploration · Promos',moor:'Dartmoor',moor_sub:'with Exmoor',smoky:'Smoky Mountains',smoky_sub:'',last:'Last played',foot:'Scores stay in this browser. Not affiliated with Lookout Games.',lang:'Language'},
- fr:{eyebrow:'Aide au score non officielle',title:'Calcul des scores Forêt Mixte',prompt:'Choisissez votre jeu',forest:'Forêt Mixte',forest_sub:'Jeu de base · Alpin · Lisière · Exploration · Promos',moor:'Dartmoor',moor_sub:'avec Exmoor',smoky:'Smoky Mountains',smoky_sub:'',last:'Dernière partie',foot:'Les scores restent dans ce navigateur. Sans lien avec Lookout Games.',lang:'Langue'},
- de:{eyebrow:'Inoffizielle Wertungshilfe',title:'Mischwald-Punkterechner',prompt:'Wähle dein Spiel',forest:'Mischwald',forest_sub:'Grundspiel · Alpin · Waldrand · Exploration · Promos',moor:'Dartmoor',moor_sub:'mit Exmoor',smoky:'Smoky Mountains',smoky_sub:'',last:'Zuletzt gespielt',foot:'Die Ergebnisse bleiben in diesem Browser. Keine Verbindung zu Lookout Games.',lang:'Sprache'}};
+ en:{upd:'Check for update',hist:'History',eyebrow:'Unofficial scoring aid',title:'Forest Shuffle scoring',prompt:'Choose your game',forest:'Forest Shuffle',forest_sub:'Base game · Alpine · Woodland Edge · Exploration · Promos',moor:'Dartmoor',moor_sub:'with Exmoor',smoky:'Smoky Mountains',smoky_sub:'',last:'Last played',foot:'Scores stay in this browser. Not affiliated with Lookout Games.',lang:'Language'},
+ fr:{upd:'Rechercher une mise à jour',hist:'Historique',eyebrow:'Aide au score non officielle',title:'Calcul des scores Forêt Mixte',prompt:'Choisissez votre jeu',forest:'Forêt Mixte',forest_sub:'Jeu de base · Alpin · Lisière · Exploration · Promos',moor:'Dartmoor',moor_sub:'avec Exmoor',smoky:'Smoky Mountains',smoky_sub:'',last:'Dernière partie',foot:'Les scores restent dans ce navigateur. Sans lien avec Lookout Games.',lang:'Langue'},
+ de:{upd:'Nach Update suchen',hist:'Verlauf',eyebrow:'Inoffizielle Wertungshilfe',title:'Mischwald-Punkterechner',prompt:'Wähle dein Spiel',forest:'Mischwald',forest_sub:'Grundspiel · Alpin · Waldrand · Exploration · Promos',moor:'Dartmoor',moor_sub:'mit Exmoor',smoky:'Smoky Mountains',smoky_sub:'',last:'Zuletzt gespielt',foot:'Die Ergebnisse bleiben in diesem Browser. Keine Verbindung zu Lookout Games.',lang:'Sprache'}};
 function spRender(){const sp=document.getElementById('splash'),t=SP_T[lang]||SP_T.en;
  sp.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t[e.dataset.t]});
  sp.querySelector('.sp-lang').setAttribute('aria-label',t.lang);
@@ -57,7 +88,7 @@ function spClose(g){const sp=document.getElementById('splash');show(g);sp.classL
  matchMedia('(prefers-reduced-motion: reduce)').matches?done():setTimeout(done,260)}
 function spLast(){let l=null;try{l=localStorage.getItem('fs-last-game')}catch(e){}return G.includes(l)?l:'forest'}
 function spOpen(){const sp=document.getElementById('splash');sp.querySelectorAll('.sp-game').forEach(b=>b.classList.toggle('last',b.dataset.g===spLast()));
- spRender();sp.classList.remove('out');sp.hidden=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+ spRender();if(window.hCount)window.hCount();if(window.updShow)window.updShow();sp.classList.remove('out');sp.hidden=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 addEventListener('DOMContentLoaded',function(){const sp=document.getElementById('splash');
  sp.querySelectorAll('.sp-game').forEach(b=>b.addEventListener('click',()=>spClose(b.dataset.g)));
  addEventListener('message',function(e){if(!e.data||!e.data.fsSplash)return;if(!G.some(k=>document.getElementById('f-'+k).contentWindow===e.source))return;spOpen()});
@@ -65,6 +96,95 @@ addEventListener('DOMContentLoaded',function(){const sp=document.getElementById(
  addEventListener('message',function(e){if(e.data&&e.data.fsLang&&!sp.hidden)setTimeout(spRender,0)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sp.hidden)spClose(spLast())});
  if(SPLASH_ON)spOpen()});
+</script>
+<section id="history" aria-labelledby="h-title" hidden><div class="h-wrap">
+<div class="h-actions"><button type="button" id="h-back" data-h="back"></button></div>
+<h1 id="h-title" data-h="title"></h1>
+<div class="h-filter" role="group" id="h-filter"><button type="button" data-f="all"></button><button type="button" data-f="forest"></button><button type="button" data-f="moor"></button><button type="button" data-f="smoky"></button></div>
+<h2 data-h="players"></h2><div id="h-stats"></div>
+<h2 data-h="games"></h2><ul class="h-list" id="h-list"></ul>
+<h2 data-h="data"></h2>
+<div class="h-actions"><button type="button" id="h-export" data-h="export"></button><label class="h-file"><input type="file" id="h-import" accept=".json,application/json" hidden><span data-h="import"></span></label><button type="button" id="h-clear" data-h="clear"></button></div>
+<p class="h-empty" id="h-msg" role="status" aria-live="polite"></p>
+</div></section>
+<script>
+// History: finished games saved from the three games (localStorage 'fs-history'). Local only.
+(function(){
+const HK='fs-history',T={
+ en:{back:'Back',title:'History',all:'All',players:'Players',games:'Games',data:'Your data',export:'Export JSON',import:'Import JSON',clear:'Delete all',
+  none:'No games saved yet. Open a game and use “Save game to history”.',pl:'Player',gp:'Played',w:'Wins',best:'Best',avg:'Avg',del:'Delete',
+  confirmDel:'Delete this game from the history?',confirmClear:'Delete the whole history? This cannot be undone.',
+  imported:n=>n+' game(s) imported.',bad:'This file is not a Forest Shuffle history.',solo:'solo',forest:'Forest Shuffle',moor:'Dartmoor',smoky:'Smoky Mountains'},
+ fr:{back:'Retour',title:'Historique',all:'Tous',players:'Joueurs',games:'Parties',data:'Vos données',export:'Exporter en JSON',import:'Importer un JSON',clear:'Tout supprimer',
+  none:'Aucune partie enregistrée. Ouvrez un jeu et utilisez « Enregistrer la partie dans l’historique ».',pl:'Joueur',gp:'Parties',w:'Vict.',best:'Record',avg:'Moy.',del:'Supprimer',
+  confirmDel:'Supprimer cette partie de l’historique ?',confirmClear:'Supprimer tout l’historique ? Cette action est irréversible.',
+  imported:n=>n+' partie(s) importée(s).',bad:'Ce fichier n’est pas un historique Forêt Mixte.',solo:'solo',forest:'Forêt Mixte',moor:'Dartmoor',smoky:'Smoky Mountains'},
+ de:{back:'Zurück',title:'Verlauf',all:'Alle',players:'Spieler',games:'Partien',data:'Deine Daten',export:'Als JSON exportieren',import:'JSON importieren',clear:'Alles löschen',
+  none:'Noch keine Partie gespeichert. Öffne ein Spiel und wähle „Spiel im Verlauf speichern“.',pl:'Spieler',gp:'Partien',w:'Siege',best:'Bestwert',avg:'Ø',del:'Löschen',
+  confirmDel:'Diese Partie aus dem Verlauf löschen?',confirmClear:'Den ganzen Verlauf löschen? Das lässt sich nicht rückgängig machen.',
+  imported:n=>n+' Partie(n) importiert.',bad:'Diese Datei ist kein Mischwald-Verlauf.',solo:'Solo',forest:'Mischwald',moor:'Dartmoor',smoky:'Smoky Mountains'}};
+let filter='all';
+const tx=()=>T[lang]||T.en;
+function read(){try{const o=JSON.parse(localStorage.getItem(HK)||'null');return o&&Array.isArray(o.games)?o.games:[]}catch(e){return[]}}
+function write(g){try{localStorage.setItem(HK,JSON.stringify({v:1,games:g}))}catch(e){}}
+function key(n){return String(n).trim().normalize('NFC').toLowerCase()}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function fmt(d){const x=new Date(String(d).replace(' ','T'));return isNaN(x)?String(d):x.toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'})}
+window.hCount=function(){const n=read().length,b=document.getElementById('sp-hist-n');if(b)b.textContent=n?'('+n+')':''};
+function render(){const t=tx(),H=document.getElementById('history');
+ H.querySelectorAll('[data-h]').forEach(e=>e.textContent=t[e.dataset.h]);
+ H.querySelectorAll('#h-filter button').forEach(b=>{b.textContent=b.dataset.f==='all'?t.all:t[b.dataset.f];b.setAttribute('aria-pressed',String(b.dataset.f===filter))});
+ const all=read().filter(g=>filter==='all'||g.game===filter).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const st=document.getElementById('h-stats'),ls=document.getElementById('h-list');st.textContent='';ls.textContent='';
+ if(!all.length){st.appendChild(el('p','h-empty',t.none));return}
+ const by={};all.forEach(g=>g.players.forEach(p=>{const k=key(p.name),s=by[k]||(by[k]={name:p.name,n:0,w:0,best:-Infinity,sum:0});s.n++;s.w+=p.winner&&g.players.length>1?1:0;s.best=Math.max(s.best,p.score);s.sum+=p.score}));
+ const rows=Object.values(by).sort((a,b)=>b.w-a.w||b.n-a.n||a.name.localeCompare(b.name));
+ const tb=el('table','h-table'),hd=el('tr');[t.pl,t.gp,t.w,t.best,t.avg].forEach(x=>hd.appendChild(el('th',null,x)));tb.appendChild(hd);
+ rows.forEach(r=>{const tr=el('tr');[r.name,r.n,r.w,r.best,(r.sum/r.n).toFixed(1)].forEach(x=>tr.appendChild(el('td',null,x)));tb.appendChild(tr)});st.appendChild(tb);
+ all.forEach(g=>{const li=el('li','h-game'),hd=el('header');const left=el('span');left.appendChild(el('span','h-g',t[g.game]||g.game));left.appendChild(document.createTextNode(' · '+fmt(g.date)+(g.location?' · '+g.location:'')+(g.players.length===1?' · '+t.solo:'')));
+  hd.appendChild(left);const d=el('button','h-del',t.del);d.type='button';d.addEventListener('click',()=>{if(confirm(t.confirmDel)){write(read().filter(x=>!(x.id===g.id&&x.game===g.game)));render()}});hd.appendChild(d);li.appendChild(hd);
+  const ol=el('ol');g.players.slice().sort((a,b)=>b.score-a.score).forEach(p=>{const r=el('li',p.winner&&g.players.length>1?'win':'');r.appendChild(el('span',null,(p.winner&&g.players.length>1?'🏆 ':'')+p.name));r.appendChild(el('span',null,p.score));ol.appendChild(r)});
+  li.appendChild(ol);ls.appendChild(li)})}
+function valid(g){return g&&typeof g.id==='string'&&G.includes(g.game)&&typeof g.date==='string'&&Array.isArray(g.players)&&g.players.length&&g.players.every(p=>p&&typeof p.name==='string'&&typeof p.score==='number')}
+function open(){document.getElementById('history').hidden=false;document.getElementById('h-msg').textContent='';render();document.getElementById('h-back').focus()}
+function close(){document.getElementById('history').hidden=true;if(window.hCount)window.hCount()}
+addEventListener('DOMContentLoaded',function(){
+ window.hCount();
+ document.getElementById('sp-hist').addEventListener('click',open);
+ document.getElementById('h-back').addEventListener('click',close);
+ document.getElementById('h-filter').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b){filter=b.dataset.f;render()}});
+ document.getElementById('h-export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({v:1,games:read()},null,1)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='forest-shuffle-history-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+ document.getElementById('h-import').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=tx(),m=document.getElementById('h-msg');
+  f.text().then(s=>{const o=JSON.parse(s),arr=Array.isArray(o)?o:o&&o.games;if(!Array.isArray(arr))throw 0;const ok=arr.filter(valid);if(!ok.length&&arr.length)throw 0;
+   const cur=read();let n=0;ok.forEach(g=>{const i=cur.findIndex(x=>x.id===g.id&&x.game===g.game);if(i<0){cur.push(g);n++}else if((g.savedAt||0)>(cur[i].savedAt||0)){cur[i]=g;n++}});write(cur);render();m.textContent=t.imported(n)}).catch(()=>{m.textContent=t.bad})});
+ document.getElementById('h-clear').addEventListener('click',()=>{if(confirm(tx().confirmClear)){write([]);render()}});
+ addEventListener('message',function(e){if(e.data&&e.data.fsLang&&!document.getElementById('history').hidden)setTimeout(render,0)});
+ document.querySelectorAll('.sp-lang button').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{window.hCount();if(!document.getElementById('history').hidden)render()},0)));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('history').hidden){e.stopPropagation();close()}},true)});
+})();
+</script>
+<script>
+// Update button: asks the server for sw.js (never cached), compares its build id with this page, and if they differ
+// removes the saved copy (service worker + caches) and reloads from the network. Needed for iOS home-screen apps.
+(function(){
+const U={
+ en:{ver:'Version',checking:'Checking…',latest:'You have the latest version.',doing:'Updating…',off:'Cannot check right now. Connect to the internet and try again.',found:'New version found. Updating…'},
+ fr:{ver:'Version',checking:'Vérification…',latest:'Vous avez la dernière version.',doing:'Mise à jour…',off:'Vérification impossible. Connectez-vous à internet et réessayez.',found:'Nouvelle version trouvée. Mise à jour…'},
+ de:{ver:'Version',checking:'Prüfe…',latest:'Du hast die neueste Version.',doing:'Aktualisiere…',off:'Prüfung gerade nicht möglich. Verbinde dich mit dem Internet und versuche es erneut.',found:'Neue Version gefunden. Aktualisiere…'}};
+let state='';const me=window.FS_BUILD||'';
+function show(){const m=document.getElementById('sp-upd-msg');if(!m)return;const t=U[lang]||U.en;m.textContent=t.ver+' '+me+(state?' · '+t[state]:'')}
+window.updShow=show;
+async function wipe(){try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}
+ try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}}
+async function check(){state='checking';show();
+ try{const r=await fetch('sw.js?c='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const m=/const BUILD = '([^']+)'/.exec(await r.text());if(!m)throw 0;
+  if(m[1]===me){state='latest';show();return}
+  state='found';show();await wipe();location.replace(location.pathname+'?u='+Date.now()+location.hash)}
+ catch(e){state='off';show()}}
+addEventListener('DOMContentLoaded',function(){const b=document.getElementById('sp-upd');if(b)b.addEventListener('click',check);show()});
+addEventListener('message',function(e){if(e.data&&e.data.fsLang)setTimeout(show,0)});
+})();
 </script>
 <iframe id="f-forest" title="Forest Shuffle base game" hidden></iframe><iframe id="f-moor" title="Forest Shuffle Dartmoor" hidden></iframe><iframe id="f-smoky" title="Forest Shuffle Smoky Mountains" hidden></iframe>
 <script>

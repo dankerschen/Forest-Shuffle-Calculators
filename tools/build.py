@@ -18,6 +18,10 @@ SAVED='Saved on this browser. Back up before clearing browser data.'
 assert f.count('Session saved on this device.')==1;f=f.replace('Session saved on this device.',SAVED)
 assert s.count("Saved on this browser'")==1;s=s.replace("Saved on this browser'",SAVED+"'")
 f=inject(apply_credits(f,'forest'));m=inject(apply_credits(m,'moor'));s=inject(apply_credits(s,'smoky'),sprite=False)
+exec(open(HERE+'b4_history.py',encoding='utf-8').read())
+f=add_bgopen(f);m=add_bgopen(m);s=add_bgopen(s)
+f=add_history(f,'forest','payload()','#copy');s=add_history(s,'smoky','bgPayload()','#copy')
+m=add_history(m,'moor','bgPayload()','.export-actions button:last-child')
 import base64
 def b64(p,mime):return 'url(data:%s;base64,%s)'%(mime,base64.b64encode(open(HERE+'art/'+p,'rb').read()).decode())
 import glob as _g,os as _o
@@ -73,6 +77,7 @@ pb.appendChild(w)})()</script>"""
     return t.replace('</body>',js+'</body>',1)
 f=addswitch(f,'forest');m=addswitch(m,'moor');s=addswitch(s,'smoky')
 shell=open(HERE+'shell_template.html',encoding='utf-8').read()
+exec(open(HERE+'pwa.py',encoding='utf-8').read())
 import re as _r
 if '<nav id="games"' in shell:
     shell=_r.sub(r'<nav id="games".*?</nav>\n?','',shell,count=1,flags=_r.S)
@@ -120,6 +125,7 @@ if "const dark=matchMedia('(prefers-color-scheme: dark)');" in shell:
     a_=shell.index("const dark=matchMedia('(prefers-color-scheme: dark)');");b_=shell.index('</script></body></html>')
     shell=shell[:a_]+NEWTHEME+shell[b_:]
 
+shell=patch_shell(shell)  # after the theme/lang patch above, which cuts everything up to the last </script></body></html>
 # splash tiles: small copies of the hero art (tools/art/splash_*.webp), embedded so the page stays self-contained
 import base64 as _b64
 for _g in ['forest','moor','smoky']:
@@ -128,5 +134,7 @@ for _g in ['forest','moor','smoky']:
 frames=''.join(f'<iframe id="f-{k}" title="{t}" srcdoc="{html.escape(v,quote=True)}" hidden></iframe>' for k,v,t in
  [('forest',f,'Forest Shuffle base game'),('moor',m,'Forest Shuffle Dartmoor'),('smoky',s,'Forest Shuffle Smoky Mountains')])
 a=shell.index('<iframe id="f-forest"');b=shell.rindex('</iframe>')+9
-open(HERE+'../index.html','w',encoding='utf-8').write(shell[:a]+frames+shell[b:])
+_out,_bid=stamp(shell[:a]+frames+shell[b:])
+open(HERE+'../index.html','w',encoding='utf-8').write(_out)
+write_pwa(_bid)
 print('built',len(shell[:a]+frames+shell[b:]))

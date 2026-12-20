@@ -1,0 +1,28 @@
+{
+ "name": "Forest Shuffle scoring",
+ "short_name": "Forest Shuffle",
+ "description": "Unofficial score calculator for Forest Shuffle, Dartmoor and Smoky Mountains.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#fbf8ef",
+ "theme_color": "#566b48",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
