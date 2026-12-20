@@ -43,3 +43,21 @@ export async function userFromRequest(env, request) {
   const m = /^Bearer (.+)$/.exec(request.headers.get('Authorization') || '');
   return m ? verifySession(env, m[1]) : null;
 }
+
+// The signing secret normally comes from the SESSION_SECRET secret. If it was never set (or is too short), the Worker makes
+// a random one once and keeps it in its own database, so sign-in works without any extra setup step.
+let cachedSecret = null;
+export async function withSecret(env) {
+  if (env.SESSION_SECRET && env.SESSION_SECRET.length >= 16) return env;
+  if (!cachedSecret) {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)').run();
+    let row = await env.DB.prepare("SELECT v FROM meta WHERE k = 'session_secret'").first();
+    if (!row) {
+      const v = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
+      await env.DB.prepare("INSERT OR IGNORE INTO meta (k, v) VALUES ('session_secret', ?1)").bind(v).run();
+      row = await env.DB.prepare("SELECT v FROM meta WHERE k = 'session_secret'").first();
+    }
+    cachedSecret = row.v;
+  }
+  return { ...env, SESSION_SECRET: cachedSecret };
+}

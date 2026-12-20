@@ -1,5 +1,5 @@
 // Forest Shuffle scorer: optional sync backend. The scorer works fully without it.
-import { signSession, userFromRequest, normalizeKey, userIdFromKey, KEY_RE, SESSION_DAYS } from './auth.js';
+import { withSecret, signSession, userFromRequest, normalizeKey, userIdFromKey, KEY_RE, SESSION_DAYS } from './auth.js';
 import { sync, deleteAccount, purgeOldTombstones } from './games.js';
 
 const MAX_BODY = 512 * 1024;
@@ -27,13 +27,15 @@ async function readJson(request) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, rawEnv) {
+    let env = rawEnv;
     const cors = corsHeaders(request, env);
     const origin = request.headers.get('Origin');
     if (origin && !cors['Access-Control-Allow-Origin']) return json({ error: 'Origin not allowed' }, 403, cors);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url), path = url.pathname.replace(/\/+$/, '') || '/';
     try {
+      if (path !== '/') env = await withSecret(rawEnv);
       if (path === '/' && request.method === 'GET') return json({ ok: true, service: 'forest-shuffle-sync', v: 1 }, 200, cors);
 
       // Sign in with a recovery key. Without `create`, an unknown key is refused (so a typo cannot silently start an empty account).

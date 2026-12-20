@@ -188,3 +188,19 @@ test('new accounts stop at MAX_USERS', async () => {
   }
   assert.ok(refused >= 1, 'accounts are refused once the limit is reached');
 });
+
+test('without SESSION_SECRET the Worker makes its own and sign-in still works, across requests', async () => {
+  const mf2 = new Miniflare({
+    modules: true, scriptPath: new URL('../src/index.js', import.meta.url).pathname, modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
+    modulesRoot: new URL('../src', import.meta.url).pathname, compatibilityDate: '2026-08-01', d1Databases: { DB: 'nosecret-db' },
+    bindings: { ALLOWED_ORIGINS: ORIGIN },
+  });
+  const db = await mf2.getD1Database('DB');
+  for (const stmt of readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8').replace(/^--.*$/gm, '').split(';').map((x) => x.trim()).filter(Boolean)) await db.prepare(stmt).run();
+  const key = 'ABCD-EFGH-JKMN-PQRS-TVWX-YZ01-2345-6789';
+  const r = await mf2.dispatchFetch('https://w.test/auth/key', { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' }, body: JSON.stringify({ key, create: true }) });
+  assert.equal(r.status, 200); const { token } = await r.json();
+  const s = await mf2.dispatchFetch('https://w.test/sync', { method: 'POST', headers: { Origin: ORIGIN, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}' });
+  assert.equal(s.status, 200);
+  await mf2.dispose();
+});
