@@ -18,6 +18,9 @@ SAVED='Saved on this browser. Back up before clearing browser data.'
 assert f.count('Session saved on this device.')==1;f=f.replace('Session saved on this device.',SAVED)
 assert s.count("Saved on this browser'")==1;s=s.replace("Saved on this browser'",SAVED+"'")
 f=inject(apply_credits(f,'forest'));m=inject(apply_credits(m,'moor'));s=inject(apply_credits(s,'smoky'),sprite=False)
+exec(open(HERE+'b4_history.py',encoding='utf-8').read())
+f=add_history(f,'forest','payload()','#copy');s=add_history(s,'smoky','bgPayload()','#copy')
+m=add_history(m,'moor','bgPayload()','.export-actions button:last-child')
 import base64
 def b64(p,mime):return 'url(data:%s;base64,%s)'%(mime,base64.b64encode(open(HERE+'art/'+p,'rb').read()).decode())
 import glob as _g,os as _o

@@ -176,3 +176,8 @@ KIND = {  # "N × <kind> cards per copy"
 # official French section headings (Forêt Mixte rulebook: "Arbres + En haut + En bas + Côtés + Grotte")
 for _en,_fr in [('Tops','En haut'),('Bottoms','En bas'),('Sides','Côtés'),('Top','En haut'),('Bottom','En bas'),('Tops points','En haut — points'),('Bottoms points','En bas — points'),('Sides points','Côtés — points')]:
     UI[_en]=(_fr,UI[_en][1] if _en in UI else {'Top':'Oben','Bottom':'Unten'}[_en])
+
+# --- game history (button next to the BG Stats buttons) ---
+add('Save game to history', 'Enregistrer la partie dans l’historique', 'Spiel im Verlauf speichern')
+add('Saved to history.', 'Enregistré dans l’historique.', 'Im Verlauf gespeichert.')
+add('Updated in history.', 'Historique mis à jour.', 'Im Verlauf aktualisiert.')
