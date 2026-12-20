@@ -190,55 +190,71 @@ addEventListener('message',function(e){if(e.data&&e.data.fsLang)setTimeout(show,
 </script>
 <script>
 // Optional sync (Cloudflare Worker, see worker/). Exists only when the build has a sync_config.json with a Worker
-// address and a Google client ID; otherwise this block removes its own section and does nothing. Google's sign-in
-// script is loaded only after the person taps "Sign in with Google", never on page load.
+// address; otherwise this block removes its own section and does nothing. No account: the device makes a long random
+// recovery key, the server stores only a hash of it. The key is the only way onto another device.
 (function(){
 const C=window.FS_SYNC;
-if(!C||!C.apiUrl||!C.googleClientId){document.querySelectorAll('.h-sync-only').forEach(e=>e.remove());return}
-const SK='fs-sync';
+if(!C||!C.apiUrl){document.querySelectorAll('.h-sync-only').forEach(e=>e.remove());return}
+const SK='fs-sync',ALPHA='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const S={
- en:{intro:'Sign in to keep your history on all your devices. The scorer works fine without it.',privacy:'Only Google’s anonymous user ID and your saved games are stored. No e-mail address, no name.',signIn:'Sign in with Google',
-  loading:'Loading Google sign-in…',gsiFail:'Could not load Google sign-in. Check your connection and try again.',signInFail:'Sign-in failed. Please try again.',
-  signedIn:'Signed in.',last:'Last sync',never:'not yet',syncNow:'Sync now',signOut:'Sign out',delAcc:'Delete my account and data',
+ en:{intro:'Keep your history on all your devices. You get a recovery key; the scorer works fine without syncing too.',privacy:'Stored online: an anonymous code made from your key, and your saved games. No e-mail address, no name.',
+  create:'Create my sync key',have:'I already have a key',keyTitle:'Your recovery key',keyWarn:'This key is the only way to get your history on another device or after clearing this browser. Save it now: copy it, save it in your password manager or write it down. Nobody, including me, can recover it for you.',
+  copy:'Copy key',copied:'Key copied.',download:'Save as file',saved:'I have saved my key',cont:'Continue',cancel:'Cancel',back:'Back',enter:'Enter your recovery key',signIn:'Sign in',
+  notFound:'Key not found. Check for typing mistakes.',badKey:'That does not look like a recovery key (32 letters and digits).',failed:'Could not reach the sync server. Please try again.',closed:'New accounts are closed on this server.',
+  signedIn:'Sync is on.',last:'Last sync',never:'not yet',syncNow:'Sync now',showKey:'Show my key',hideKey:'Hide my key',signOut:'Sign out',delAcc:'Delete my account and data',
   syncing:'Syncing…',done:(u,d,r)=>'Synced: '+u+' sent, '+d+' received'+(r?', '+r+' removed':'')+'.',offline:'Cannot reach the sync server. It will retry later.',
-  expired:'Your sign-in has expired. Please sign in again.',confirmDelAcc:'Delete your account and all games stored online? Games on this device are kept.',accDeleted:'Account deleted. Games on this device are kept.'},
- fr:{intro:'Connectez-vous pour garder votre historique sur tous vos appareils. Le calculateur fonctionne très bien sans.',privacy:'Seuls l’identifiant anonyme Google et vos parties enregistrées sont stockés. Pas d’e-mail, pas de nom.',signIn:'Se connecter avec Google',
-  loading:'Chargement de la connexion Google…',gsiFail:'Impossible de charger la connexion Google. Vérifiez votre connexion et réessayez.',signInFail:'Échec de la connexion. Veuillez réessayer.',
-  signedIn:'Connecté.',last:'Dernière synchro',never:'jamais',syncNow:'Synchroniser',signOut:'Se déconnecter',delAcc:'Supprimer mon compte et mes données',
+  confirmOut:'Sign out of sync on this device? You will need your recovery key to sign in again. Games on this device stay.',confirmDelAcc:'Delete your account and all games stored online? Games on this device are kept.',accDeleted:'Account deleted. Games on this device are kept.',
+  file:'Forest Shuffle sync recovery key\n\nKeep this file private. Anyone with this key can read and change your synced history.\n\nKey: '},
+ fr:{intro:'Gardez votre historique sur tous vos appareils. Vous recevez une clé de récupération ; le calculateur fonctionne aussi sans synchronisation.',privacy:'Stocké en ligne : un code anonyme dérivé de votre clé et vos parties enregistrées. Pas d’e-mail, pas de nom.',
+  create:'Créer ma clé de synchronisation',have:'J’ai déjà une clé',keyTitle:'Votre clé de récupération',keyWarn:'Cette clé est le seul moyen de retrouver votre historique sur un autre appareil ou après avoir vidé ce navigateur. Enregistrez-la maintenant : copiez-la, gardez-la dans votre gestionnaire de mots de passe ou notez-la. Personne, moi compris, ne peut la récupérer pour vous.',
+  copy:'Copier la clé',copied:'Clé copiée.',download:'Enregistrer en fichier',saved:'J’ai enregistré ma clé',cont:'Continuer',cancel:'Annuler',back:'Retour',enter:'Saisissez votre clé de récupération',signIn:'Se connecter',
+  notFound:'Clé introuvable. Vérifiez les fautes de frappe.',badKey:'Ceci ne ressemble pas à une clé de récupération (32 lettres et chiffres).',failed:'Serveur de synchronisation injoignable. Veuillez réessayer.',closed:'Les nouveaux comptes sont fermés sur ce serveur.',
+  signedIn:'La synchronisation est activée.',last:'Dernière synchro',never:'jamais',syncNow:'Synchroniser',showKey:'Afficher ma clé',hideKey:'Masquer ma clé',signOut:'Se déconnecter',delAcc:'Supprimer mon compte et mes données',
   syncing:'Synchronisation…',done:(u,d,r)=>'Synchronisé : '+u+' envoyée(s), '+d+' reçue(s)'+(r?', '+r+' supprimée(s)':'')+'.',offline:'Serveur de synchronisation injoignable. Nouvel essai plus tard.',
-  expired:'Votre connexion a expiré. Veuillez vous reconnecter.',confirmDelAcc:'Supprimer votre compte et toutes les parties stockées en ligne ? Les parties sur cet appareil sont conservées.',accDeleted:'Compte supprimé. Les parties sur cet appareil sont conservées.'},
- de:{intro:'Melde dich an, um deinen Verlauf auf allen Geräten zu behalten. Der Rechner funktioniert auch ohne.',privacy:'Gespeichert werden nur Googles anonyme Nutzer-ID und deine gespeicherten Partien. Keine E-Mail-Adresse, kein Name.',signIn:'Mit Google anmelden',
-  loading:'Google-Anmeldung wird geladen…',gsiFail:'Google-Anmeldung konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.',signInFail:'Anmeldung fehlgeschlagen. Bitte erneut versuchen.',
-  signedIn:'Angemeldet.',last:'Letzte Synchronisierung',never:'noch nie',syncNow:'Jetzt synchronisieren',signOut:'Abmelden',delAcc:'Mein Konto und meine Daten löschen',
+  confirmOut:'Désactiver la synchronisation sur cet appareil ? Vous aurez besoin de votre clé de récupération pour vous reconnecter. Les parties sur cet appareil sont conservées.',confirmDelAcc:'Supprimer votre compte et toutes les parties stockées en ligne ? Les parties sur cet appareil sont conservées.',accDeleted:'Compte supprimé. Les parties sur cet appareil sont conservées.',
+  file:'Clé de récupération de la synchronisation Forêt Mixte\n\nGardez ce fichier privé. Toute personne ayant cette clé peut lire et modifier votre historique synchronisé.\n\nClé : '},
+ de:{intro:'Behalte deinen Verlauf auf allen Geräten. Du bekommst einen Wiederherstellungsschlüssel; der Rechner funktioniert auch ohne Synchronisierung.',privacy:'Online gespeichert werden: ein anonymer Code aus deinem Schlüssel und deine gespeicherten Partien. Keine E-Mail-Adresse, kein Name.',
+  create:'Meinen Sync-Schlüssel erstellen',have:'Ich habe schon einen Schlüssel',keyTitle:'Dein Wiederherstellungsschlüssel',keyWarn:'Dieser Schlüssel ist der einzige Weg, deinen Verlauf auf einem anderen Gerät oder nach dem Löschen dieses Browsers zurückzubekommen. Speichere ihn jetzt: kopiere ihn, lege ihn im Passwortmanager ab oder schreibe ihn auf. Niemand, auch ich nicht, kann ihn für dich wiederherstellen.',
+  copy:'Schlüssel kopieren',copied:'Schlüssel kopiert.',download:'Als Datei speichern',saved:'Ich habe meinen Schlüssel gespeichert',cont:'Weiter',cancel:'Abbrechen',back:'Zurück',enter:'Gib deinen Wiederherstellungsschlüssel ein',signIn:'Anmelden',
+  notFound:'Schlüssel nicht gefunden. Prüfe auf Tippfehler.',badKey:'Das sieht nicht wie ein Wiederherstellungsschlüssel aus (32 Buchstaben und Ziffern).',failed:'Synchronisierungsserver nicht erreichbar. Bitte erneut versuchen.',closed:'Neue Konten sind auf diesem Server geschlossen.',
+  signedIn:'Synchronisierung ist an.',last:'Letzte Synchronisierung',never:'noch nie',syncNow:'Jetzt synchronisieren',showKey:'Meinen Schlüssel anzeigen',hideKey:'Meinen Schlüssel verbergen',signOut:'Abmelden',delAcc:'Mein Konto und meine Daten löschen',
   syncing:'Synchronisiere…',done:(u,d,r)=>'Synchronisiert: '+u+' gesendet, '+d+' empfangen'+(r?', '+r+' entfernt':'')+'.',offline:'Synchronisierungsserver nicht erreichbar. Später neuer Versuch.',
-  expired:'Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an.',confirmDelAcc:'Dein Konto und alle online gespeicherten Partien löschen? Partien auf diesem Gerät bleiben erhalten.',accDeleted:'Konto gelöscht. Partien auf diesem Gerät bleiben erhalten.'}};
+  confirmOut:'Synchronisierung auf diesem Gerät beenden? Zum erneuten Anmelden brauchst du deinen Wiederherstellungsschlüssel. Partien auf diesem Gerät bleiben erhalten.',confirmDelAcc:'Dein Konto und alle online gespeicherten Partien löschen? Partien auf diesem Gerät bleiben erhalten.',accDeleted:'Konto gelöscht. Partien auf diesem Gerät bleiben erhalten.',
+  file:'Mischwald Sync-Wiederherstellungsschlüssel\n\nHalte diese Datei privat. Wer diesen Schlüssel hat, kann deinen synchronisierten Verlauf lesen und ändern.\n\nSchlüssel: '}};
 const tx=()=>S[lang]||S.en;
 const st=()=>{try{return JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){return{}}};
 const put=o=>{try{localStorage.setItem(SK,JSON.stringify(o))}catch(e){}};
 const subOf=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||''}catch(e){return''}};
-let msg='',gsiShown=false,busy=false,timer=null;
+const norm=k=>String(k||'').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+const pretty=k=>k.match(/.{1,4}/g).join('-');
+function newKey(){const b=crypto.getRandomValues(new Uint8Array(20));let bits=0,val=0,out='';for(const x of b){val=(val<<8)|x;bits+=8;while(bits>=5){out+=ALPHA[(val>>>(bits-5))&31];bits-=5}}return out}
+let msg='',view='start',draft='',showKey=false,busy=false,timer=null;
 function el(tag,text,attrs){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(attrs)Object.assign(e,attrs);return e}
 function key(r){return r.game+'/'+r.id}
-// Same limits as the Worker; a record that would be refused is cleaned (names cut) or skipped so one bad game cannot block the rest.
 function clean(r){if(!r||!r.id||String(r.id).length>80||!r.date||!/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d)?$/.test(r.date)||!Array.isArray(r.players)||!r.players.length||r.players.length>12)return null;
  const players=[];for(const p of r.players){const name=String(p.name||'').trim().slice(0,60);if(!name||!Number.isInteger(p.score)||Math.abs(p.score)>100000)return null;
   const q={name:name,score:p.score,winner:!!p.winner};if(Number.isInteger(p.rank)&&p.rank>=1&&p.rank<=12)q.rank=p.rank;players.push(q)}
  const o={id:String(r.id),game:r.game,date:r.date,savedAt:Number.isFinite(r.savedAt)?r.savedAt:Date.now(),players:players};
  if(r.location)o.location=String(r.location).slice(0,100);if(Number.isFinite(r.durationMin)&&r.durationMin>=0&&r.durationMin<=1440)o.durationMin=r.durationMin;return o}
-async function api(path,method,body){const s=st();
- const r=await fetch(C.apiUrl+path,{method:method||'POST',headers:Object.assign({'Content-Type':'application/json'},s.token?{Authorization:'Bearer '+s.token}:{}),body:body===undefined?undefined:JSON.stringify(body)});
- if(r.status===401&&s.token){signOutLocal();const e=new Error('401');e.code=401;throw e}
+async function raw(path,method,body,token){
+ const r=await fetch(C.apiUrl+path,{method:method||'POST',headers:Object.assign({'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{}),body:body===undefined?undefined:JSON.stringify(body)});
  let j={};try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error(j.error||('HTTP '+r.status));e.code=r.status;throw e}return j}
-function signOutLocal(keep){const s=st();put({sub:s.sub,up:s.up,cursor:s.cursor,del:s.del});gsiShown=false}
+// Signs in with the key. create=true makes a new account if the key is unknown.
+async function login(k,create){const j=await raw('/auth/key','POST',{key:k,create:!!create});const s=st(),sub=subOf(j.token),same=!s.sub||s.sub===sub;
+ put({token:j.token,exp:Date.now()+(j.expiresInDays||30)*864e5,key:k,sub:sub,cursor:same?s.cursor:0,up:same?s.up:{},del:same?s.del:[],last:same?s.last:0})}
+// Calls the API; if the session ran out, signs in again quietly with the stored key and retries once.
+async function api(path,method,body){let s=st();
+ if(s.key&&(!s.token||(s.exp&&s.exp<Date.now())))await login(s.key,false),s=st();
+ try{return await raw(path,method,body,s.token)}
+ catch(e){if(e.code===401&&s.key){await login(s.key,false);return raw(path,method,body,st().token)}throw e}}
+function signOutLocal(){const s=st();put({sub:s.sub,up:s.up,cursor:s.cursor,del:s.del});view='start';showKey=false}
 function setMsg(k,arg){msg=k?(typeof tx()[k]==='function'?tx()[k].apply(null,arg||[]):tx()[k]):'';draw()}
-async function run(){const s0=st();if(!s0.token||busy)return;
- if(s0.exp&&s0.exp<Date.now()){signOutLocal();setMsg('expired');return}
- busy=true;setMsg('syncing');
+async function run(){const s0=st();if(!s0.key||busy)return;busy=true;setMsg('syncing');
  try{const H=window.fsHist,s=st(),up=Object.assign({},s.up),dels=(s.del||[]).slice();let cursor=s.cursor||0;
   const send=[];H.read().forEach(r=>{const c=clean(r);if(c&&up[key(r)]!==r.savedAt)send.push(c)});
   const batches=[];let gi=0,di=0;do{batches.push({games:send.slice(gi,gi+150),deletes:dels.slice(di,di+50)});gi+=150;di+=50}while(gi<send.length||di<dels.length);
   const incoming=new Map(),gone=new Map();let res;
-  const take=x=>{(x.games||[]).forEach(g=>incoming.set(key(g),g));(x.deleted||[]).forEach(d=>{gone.set(key(d),d);incoming.delete(key(d))});(x.games||[]).forEach(g=>gone.delete(key(g)));cursor=x.cursor}
+  const take=x=>{(x.games||[]).forEach(g=>incoming.set(key(g),g));(x.deleted||[]).forEach(d=>{gone.set(key(d),d);incoming.delete(key(d))});(x.games||[]).forEach(g=>gone.delete(key(g)));cursor=x.cursor};
   for(const b of batches){res=await api('/sync','POST',{since:cursor,games:b.games,deletes:b.deletes});b.games.forEach(r=>{up[key(r)]=r.savedAt});take(res)}
   while(res.more){res=await api('/sync','POST',{since:cursor});take(res)}
   let local=H.read(),got=0,removed=0;
@@ -247,34 +263,42 @@ async function run(){const s0=st();if(!s0.token||busy)return;
   H.write(local);
   const now=st();put(Object.assign(now,{up:up,cursor:cursor,del:(now.del||[]).filter(d=>!dels.some(x=>x.game===d.game&&x.id===d.id)),last:Date.now()}));
   busy=false;setMsg('done',[send.length,got,removed]);if(H.isOpen())H.render()}
- catch(e){busy=false;if(e.code===401)setMsg('expired');else setMsg('offline')}}
+ catch(e){busy=false;if(e.code===404||e.code===401){signOutLocal();setMsg('notFound')}else setMsg('offline')}}
 function later(ms){clearTimeout(timer);timer=setTimeout(run,ms)}
-async function loadGsi(){if(window.google&&google.accounts&&google.accounts.id)return;
- await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=res;s.onerror=()=>rej(new Error('gsi'));document.head.appendChild(s)})}
-async function onCred(resp){try{const j=await api('/auth/google','POST',{idToken:resp.credential});const s=st(),sub=subOf(j.token);
-  const same=!s.sub||s.sub===sub;put({token:j.token,exp:Date.now()+(j.expiresInDays||30)*864e5,sub:sub,cursor:same?s.cursor:0,up:same?s.up:{},del:same?s.del:[],last:same?s.last:0});
-  gsiShown=false;setMsg('');run()}catch(e){setMsg('signInFail')}}
-async function startSignIn(){setMsg('loading');
- try{await loadGsi();google.accounts.id.initialize({client_id:C.googleClientId,callback:onCred,auto_select:false});gsiShown=true;msg='';draw();
-  google.accounts.id.renderButton(document.getElementById('h-gbtn'),{theme:'outline',size:'large',text:'signin_with',locale:lang})}
- catch(e){setMsg('gsiFail')}}
+async function enter(k,create){const n=norm(k);if(!/^[0-9ABCDEFGHJKMNPQRSTVWXYZ]{32}$/.test(n)){setMsg('badKey');return}
+ try{await login(n,create);view='start';draft='';msg='';draw();run()}
+ catch(e){setMsg(e.code===404?'notFound':e.code===503?'closed':e.code===400?'badKey':'failed')}}
+async function copyKey(k){try{await navigator.clipboard.writeText(k);setMsg('copied')}catch(e){window.prompt('',k)}}
+function saveFile(k){const b=new Blob([tx().file+pretty(k)+'\n'],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='forest-shuffle-sync-key.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function btn(id,label,fn,extra){const b=el('button',label,Object.assign({type:'button',id:id},extra||{}));b.addEventListener('click',fn);return b}
+function row(){const r=el('div');r.className='h-actions';return r}
+function keyBox(k){const c=el('p',null,{id:'h-key'});c.style.cssText='font:700 18px/1.6 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--bar);user-select:all';
+ pretty(k).split('-').forEach((g,i,a)=>{const s=el('span',g+(i<a.length-1?'-':''));s.style.display='inline-block';c.appendChild(s)});return c}
 function draw(){const box=document.getElementById('h-sync');if(!box)return;const t=tx(),s=st();box.textContent='';
- if(!s.token){box.appendChild(el('p',t.intro,{className:'h-empty'}));
-  if(!gsiShown){const b=el('button',t.signIn,{type:'button',id:'h-signin'});b.addEventListener('click',startSignIn);box.appendChild(b)}
-  box.appendChild(el('div',null,{id:'h-gbtn'}));box.appendChild(el('p',t.privacy,{className:'h-empty'}))}
- else{box.appendChild(el('p',t.signedIn+' '+t.last+': '+(s.last?new Date(s.last).toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'}):t.never),{className:'h-empty'}));
-  const row=el('div');row.className='h-actions';
-  [['h-syncnow',t.syncNow,()=>run()],['h-signout',t.signOut,()=>{signOutLocal();setMsg('')}],['h-delacc',t.delAcc,async()=>{if(!confirm(t.confirmDelAcc))return;
-    try{await api('/account','DELETE');const s2=st();put({});setMsg('accDeleted')}catch(e){setMsg('offline')}}]].forEach(a=>{const b=el('button',a[1],{type:'button',id:a[0]});b.addEventListener('click',a[2]);row.appendChild(b)});
-  box.appendChild(row);box.appendChild(el('p',t.privacy,{className:'h-empty'}))}
- if(msg)box.appendChild(el('p',msg,{className:'h-empty'})).setAttribute('role','status')}
+ const note=(x)=>box.appendChild(el('p',x,{className:'h-empty'}));
+ if(!s.key){
+  if(view==='newkey'){note(t.keyTitle).style.fontWeight='700';note(t.keyWarn);box.appendChild(keyBox(draft));
+   const r1=row();r1.appendChild(btn('h-copy',t.copy,()=>copyKey(draft)));r1.appendChild(btn('h-file',t.download,()=>saveFile(draft)));box.appendChild(r1);
+   const lab=el('label');lab.style.cssText='display:flex;gap:8px;align-items:center;margin:12px 0';const cb=el('input',null,{type:'checkbox',id:'h-saved'});lab.appendChild(cb);lab.appendChild(document.createTextNode(t.saved));box.appendChild(lab);
+   const r2=row();const go=btn('h-go',t.cont,()=>enter(draft,true),{disabled:true});cb.addEventListener('change',()=>{go.disabled=!cb.checked});r2.appendChild(go);r2.appendChild(btn('h-cancel',t.cancel,()=>{view='start';draft='';msg='';draw()}));box.appendChild(r2)}
+  else if(view==='enter'){note(t.enter);const inp=el('input',null,{type:'text',id:'h-keyin',autocomplete:'off',spellcheck:false,autocapitalize:'characters',value:draft,placeholder:'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX'});
+   inp.style.cssText='width:100%;box-sizing:border-box;font:600 16px ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bar);color:var(--ink);margin-bottom:10px';inp.addEventListener('input',()=>{draft=inp.value});box.appendChild(inp);
+   const r=row();r.appendChild(btn('h-enter',t.signIn,()=>enter(draft,false)));r.appendChild(btn('h-back2',t.back,()=>{view='start';msg='';draw()}));box.appendChild(r)}
+  else{note(t.intro);const r=row();r.appendChild(btn('h-create',t.create,()=>{draft=newKey();view='newkey';msg='';draw()}));r.appendChild(btn('h-have',t.have,()=>{draft='';view='enter';msg='';draw()}));box.appendChild(r);note(t.privacy)}}
+ else{note(t.signedIn+' '+t.last+': '+(s.last?new Date(s.last).toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'}):t.never));
+  const r=row();r.appendChild(btn('h-syncnow',t.syncNow,()=>run()));r.appendChild(btn('h-showkey',showKey?t.hideKey:t.showKey,()=>{showKey=!showKey;draw()}));
+  r.appendChild(btn('h-signout',t.signOut,()=>{if(confirm(t.confirmOut)){signOutLocal();msg='';draw()}}));
+  r.appendChild(btn('h-delacc',t.delAcc,async()=>{if(!confirm(t.confirmDelAcc))return;try{await api('/account','DELETE');put({});view='start';showKey=false;setMsg('accDeleted')}catch(e){setMsg('offline')}}));box.appendChild(r);
+  if(showKey){box.appendChild(keyBox(s.key));const r3=row();r3.appendChild(btn('h-copy',t.copy,()=>copyKey(s.key)));r3.appendChild(btn('h-file',t.download,()=>saveFile(s.key)));box.appendChild(r3)}
+  note(t.privacy)}
+ if(msg)note(msg).setAttribute('role','status')}
 window.fsSync={
  opened(){draw();run()},
- deleted(list){const s=st(),d=(s.del||[]).concat(list).slice(-500);put(Object.assign(s,{del:d}));if(s.token)later(500)}};
-addEventListener('storage',e=>{if(e.key==='fs-history'&&st().token)later(3000)});
+ deleted(list){const s=st(),d=(s.del||[]).concat(list).slice(-500);put(Object.assign(s,{del:d}));if(s.key)later(500)}};
+addEventListener('storage',e=>{if(e.key==='fs-history'&&st().key)later(3000)});
 addEventListener('online',()=>later(500));
 addEventListener('message',e=>{if(e.data&&e.data.fsLang)setTimeout(draw,0)});
-addEventListener('DOMContentLoaded',function(){draw();if(st().token)later(1500)});
+addEventListener('DOMContentLoaded',function(){draw();if(st().key)later(1500)});
 })();
 </script>
 <iframe id="f-forest" title="Forest Shuffle base game" hidden></iframe><iframe id="f-moor" title="Forest Shuffle Dartmoor" hidden></iframe><iframe id="f-smoky" title="Forest Shuffle Smoky Mountains" hidden></iframe>

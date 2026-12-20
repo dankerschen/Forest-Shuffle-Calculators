@@ -1,5 +1,5 @@
 // Forest Shuffle scorer: optional sync backend. The scorer works fully without it.
-import { signSession, userFromRequest, verifyGoogleIdToken, SESSION_DAYS } from './auth.js';
+import { signSession, userFromRequest, normalizeKey, userIdFromKey, KEY_RE, SESSION_DAYS } from './auth.js';
 import { sync, deleteAccount, purgeOldTombstones } from './games.js';
 
 const MAX_BODY = 512 * 1024;
@@ -36,13 +36,21 @@ export default {
     try {
       if (path === '/' && request.method === 'GET') return json({ ok: true, service: 'forest-shuffle-sync', v: 1 }, 200, cors);
 
-      if (path === '/auth/google' && request.method === 'POST') {
+      // Sign in with a recovery key. Without `create`, an unknown key is refused (so a typo cannot silently start an empty account).
+      if (path === '/auth/key' && request.method === 'POST') {
         const b = await readJson(request); if (b.error) return json({ error: b.error }, b.status, cors);
-        let sub;
-        try { sub = await verifyGoogleIdToken(env, b.value.idToken); }
-        catch (e) { return json({ error: 'Sign-in failed: ' + e.message }, 401, cors); }
-        await env.DB.prepare('INSERT OR IGNORE INTO users (id, created_at) VALUES (?1, ?2)').bind(sub, Date.now()).run();
-        return json({ token: await signSession(env, sub), expiresInDays: SESSION_DAYS }, 200, cors);
+        const key = normalizeKey(b.value.key);
+        if (!KEY_RE.test(key)) return json({ error: 'Invalid key' }, 400, cors);
+        const id = await userIdFromKey(key);
+        const known = await env.DB.prepare('SELECT 1 AS x FROM users WHERE id = ?1').bind(id).first();
+        if (!known) {
+          if (!b.value.create) return json({ error: 'Key not found' }, 404, cors);
+          const max = Number(env.MAX_USERS) || 1000; // keeps strangers from filling the database
+          const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();
+          if (n >= max) return json({ error: 'New accounts are closed' }, 503, cors);
+          await env.DB.prepare('INSERT OR IGNORE INTO users (id, created_at) VALUES (?1, ?2)').bind(id, Date.now()).run();
+        }
+        return json({ token: await signSession(env, id), expiresInDays: SESSION_DAYS }, 200, cors);
       }
 
       const userId = await userFromRequest(env, request);

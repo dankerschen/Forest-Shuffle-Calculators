@@ -4,8 +4,11 @@
 helper on the internet that remembers your games for you. Cloudflare runs that helper for free. You set it up once,
 mostly with clicks in Cloudflare's website. No typing of commands is needed on this route.
 
-I could not look at Cloudflare's or Google's websites from my side, so button names below are from memory. If a name
-differs a little, look for the closest one, or send me a screenshot.
+There is no account and no e-mail address: the scorer makes you a long **recovery key**, and the key is how you get your
+history onto another device.
+
+I could not look at Cloudflare's website from my side, so button names below are from memory. If a name differs a
+little, look for the closest one, or send me a screenshot.
 
 ## Step 1. Make a Cloudflare account (5 minutes)
 
@@ -22,8 +25,8 @@ The database is the "notebook" where your games are kept.
 1. In the left menu open **Storage & databases**, then **D1 SQL Database**.
 2. Click **Create database**.
 3. Name it `forest-shuffle` and click **Create**.
-4. You are now on the database's page. Find the **Database ID**: a long code made of letters, numbers and dashes.
-   Copy it and keep it. **Send it to me.**
+4. You are now on the database's page. Find the **Database ID**, a long code made of letters, numbers and dashes.
+   (I already have yours.)
 
 ## Step 3. Create the two tables inside it (2 minutes)
 
@@ -53,17 +56,11 @@ CREATE INDEX games_by_update ON games (user_id, updated_at);
 
 If the console only accepts one statement at a time, paste and run the three blocks one after the other.
 
-## Step 4. Send me two things
+## Step 4. Tell me the address of your scorer page
 
-- the **Database ID** from step 2, and
-- the **Google client ID** you already use in your other apps. It is a long text ending in `.apps.googleusercontent.com`.
-  You find it at console.cloud.google.com, under **APIs & Services**, then **Credentials**, then your "Web client".
-  It is not a secret, so you can send it here.
-
-Also tell me the exact address your scorer page has (for example `https://dankerschen.github.io/...`).
-
-I then put them into the project, test it, and tell you when to continue. Please wait for my message before step 5,
-because step 5 reads those settings.
+I already have your database ID. I only need the **exact address your scorer page is published at**, for example
+`https://dankerschen.github.io/Forest-Shuffle-Calculators/`. I use it so that only your page, and nobody else's, may talk
+to the helper. Wait for my message that everything is ready before step 5, because step 5 reads those settings.
 
 ## Step 5. Let Cloudflare take the helper from GitHub (5 minutes)
 
@@ -72,7 +69,7 @@ because step 5 reads those settings.
 3. Click to connect your GitHub account. GitHub asks whether Cloudflare may see your repositories.
    Allow it for the **Forest-Shuffle-Calculators** repository only.
 4. Pick the repository **Forest-Shuffle-Calculators**.
-5. Find the setting **Root directory** (maybe under "Advanced"/"Build settings") and type `worker`.
+5. Find the setting **Root directory** (maybe under "Advanced" or "Build settings") and type `worker`.
 6. Leave everything else as it is and click **Save and Deploy**.
 
 After a minute you should see "Success". The page shows your helper's address, like
@@ -88,22 +85,28 @@ The helper signs your logins with a secret password only it knows. It is not a p
    longest setting. Do not use a word or sentence you could remember, and do not send this one to anyone, not even me.
 4. Click **Deploy** (or **Save**).
 
-## Step 7. Tell Google that the scorer may use sign-in (3 minutes)
+## Step 7. I connect the page to the helper
 
-1. Go to console.cloud.google.com, **APIs & Services**, **Credentials**.
-2. Open the same "Web client" as in your other apps.
-3. Under **Authorized JavaScript origins** click **Add URI** and enter the address of your scorer page, **only the
-   first part**: `https://dankerschen.github.io` (no slash and no path at the end). It must match exactly.
-4. Click **Save**. Google says changes can take a few minutes.
+With the address from step 5 I switch the sync section on in the scorer and tell you when it is ready.
 
 ## Step 8. Try it
 
-Once I have told you my part is merged: open the scorer on your phone, tap **Check for update** on the first screen,
-open **History**, and look for **Sync across devices**. Sign in with Google. Save a game on your phone, then open
-the scorer on another device, sign in there too, and your game should appear.
+When I tell you it is ready: open the scorer on your phone, tap **Check for update** on the first screen, open
+**History**, and look for **Sync across devices**.
+
+1. Tap **Create my sync key**. A long key appears, like `3PWS-6KKB-W2PJ-6K05-JMRZ-N2NV-S8CZ-TGDA`.
+2. **Save it**: copy it into your password manager, save it as a file, or write it down. It is the only way onto another
+   device. Nobody can recover it for you, not even me.
+3. Tick "I have saved my key" and tap **Continue**.
+4. On another device open the scorer, then **History**, tap **I already have a key**, type or paste the key and tap
+   **Sign in**. Your games should appear.
+
+Family and friends do the same, each with their own key. Two people never share a history unless they share a key.
 
 ## If something goes wrong
 
 - Nothing you do here can break the scorer. Without the helper it works exactly as before.
-- Send me a screenshot of whatever Cloudflare or Google shows, and I will tell you what to click.
+- If you lose your key, the games on your devices are still there. Only the online copy is out of reach, and you can
+  start again with a new key.
+- Send me a screenshot of whatever Cloudflare shows, and I will tell you what to click.
 - To remove everything later: delete the Worker and the database in Cloudflare. The scorer then simply hides the sync section.
