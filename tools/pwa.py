@@ -19,15 +19,14 @@ def patch_shell(shell):
     shell = once(shell, '</style></head><body>', '</style>' + PWA_HEAD + '</head><body>', 'pwa head')
     return once(shell, '</script></body></html>', '</script>' + PWA_JS + '</body></html>', 'pwa register')
 
-exec(open(HERE + 'icon_art.py', encoding='utf-8').read())  # draw_icon_art(): oak seedling in the hero-art style
-_ART = []
 
 def _icon(size, maskable=False):
-    """Icon from the drawn oak seedling (tools/icon_art.py). Plain: rounded corners. Maskable: full bleed;
-    the seedling stays inside the centre 80 %, so the platform's own mask can crop it."""
-    if not _ART:
-        _ART.append(draw_icon_art(1536))
-    sq = _ART[0].resize((size, size), Image.LANCZOS)
+    """Icon cut straight from the forest hero art (tools/art/hero_forest.jpg): the robin on the oak branch with
+    acorns, a 330 px square. Plain: rounded corners. Maskable: full bleed; robin and branch sit inside the
+    centre 80 %, so the platform's own mask can crop it."""
+    src = Image.open(HERE + 'art/hero_forest.jpg').convert('RGB')
+    cx, cy, half = 335, 225, 165
+    sq = src.crop((cx - half, cy - half, cx + half, cy + half)).resize((size, size), Image.LANCZOS)
     if maskable:
         return sq
     mask = Image.new('L', (size, size), 0)
@@ -38,7 +37,8 @@ def _icon(size, maskable=False):
 
 def stamp(index_text):
     """Replace the build placeholder with a hash of the page (computed with the placeholder in place)."""
-    bid = hashlib.sha256(index_text.encode('utf-8')).hexdigest()[:8]
+    # the icon is part of the hash, so a new icon also replaces the copies cached by installed apps
+    bid = hashlib.sha256(index_text.encode('utf-8') + _icon(64).tobytes()).hexdigest()[:8]
     assert index_text.count('__FS_BUILD__') == 1
     return index_text.replace('__FS_BUILD__', bid), bid
 

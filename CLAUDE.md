@@ -3,7 +3,7 @@
 Owner: Dan Kerschen (dan@kerschen.lu), German teacher in Luxembourg. He plays Forest Shuffle and
 publishes this on **GitHub Pages**. The page is `index.html` (about 3.7 MB, fully self-contained, no external scripts, fonts or images).
 Since Dec 2026 it is also an installable, offline-capable app: the build writes `manifest.webmanifest`, `sw.js` and
-four icon PNGs next to it (`tools/pwa.py`). Dan lifted the one-file limit for that; the page itself stays one file. He writes in English; the page itself
+four icon PNGs next to it (`tools/pwa.py`; the icon is a crop of `art/hero_forest.jpg`: robin on the oak branch). Dan lifted the one-file limit for that; the page itself stays one file. He writes in English; the page itself
 is English, French and German.
 
 ## What it is
@@ -32,7 +32,6 @@ tools/
   pwa.py                   manifest, icons, sw.js and the shell patch (head links + registration). The cache name is a hash of
                            index.html. patch_shell runs AFTER the NEWTHEME block in build.py, which cuts up to the last
                            `</script></body></html>`.
-icon_art.py               draws the app icon (oak seedling, ink and watercolour look) with Pillow; used by pwa.py
 b4_history.py            game side of the local history: "Save game to history" button, injected into all three games
 b4_credits.py            footer credits and the Lookout PDF links (DOCS dict)
   i18n_build.py            merges the dictionaries and embeds i18n_engine.js per game
