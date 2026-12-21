@@ -9,7 +9,7 @@ before(async () => {
     modules: true, scriptPath: new URL('../src/index.js', import.meta.url).pathname, modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
     modulesRoot: new URL('../src', import.meta.url).pathname, compatibilityDate: '2026-08-01',
     d1Databases: { DB: 'live-db' }, durableObjects: { ROOMS: { className: 'Room', useSQLite: true } },
-    bindings: { ALLOWED_ORIGINS: ORIGIN },
+    bindings: { ALLOWED_ORIGINS: ORIGIN, LIVE_MISS_MAX: '100000', LIVE_CREATE_MAX: '100000' },
   });
   await mf.ready;
 });
@@ -134,5 +134,25 @@ test('players without ids (Smoky): the host removing one player keeps the other 
   const s = noId(3); s.players.splice(0, 1);
   host.send({ t: 'meta', session: s });
   const s2 = await host.next((m) => m.t === 'state' && m.session.players.length === 2); assert.deepEqual(s2.claims, { 1: 'guest-0001' });
+  host.ws.close(); g.ws.close();
+});
+
+test('malformed players are refused on create, seat, add and meta; the session stays usable', async () => {
+  for (const bad of [null, 'x', 5, [], {}, { name: 5 }, { name: 'x'.repeat(101) }, { name: 'a', id: 7 }, { name: 'a', cards: 'no' }]) {
+    assert.equal((await create('forest', { version: 2, players: [bad] })).status, 400, JSON.stringify(bad));
+  }
+  assert.equal((await create('moor', { version: 1, players: [{ id: 'a', name: 'No state' }] })).status, 400);
+  assert.equal((await create('moor', { version: 1, players: [{ id: 'a', name: 'Ok', state: {} }] })).status, 200);
+  const { body } = await create('forest', sess(2));
+  const host = await join(body.code, 'host-00001', body.hostToken), g = await join(body.code, 'guest-0001');
+  g.send({ t: 'claim', i: 0 }); await g.next((m) => m.t === 'state' && m.claims[0]);
+  for (const bad of [null, 'x', { id: 'p0' }, { id: 'p0', name: 'x'.repeat(101) }]) {
+    g.send({ t: 'seat', i: 0, player: bad }); assert.equal((await g.next((m) => m.t === 'error')).code, 'invalid', JSON.stringify(bad));
+    g.inbox.length = 0;
+  }
+  g.send({ t: 'add', player: null }); assert.equal((await g.next((m) => m.t === 'error')).code, 'invalid'); g.inbox.length = 0;
+  host.send({ t: 'meta', session: { version: 2, players: [null] } }); assert.equal((await host.next((m) => m.t === 'error')).code, 'invalid');
+  g.send({ t: 'seat', i: 0, player: { id: 'p0', name: 'Fine' } });
+  assert.equal((await host.next((m) => m.t === 'state' && m.session.players[0].name === 'Fine')).session.players.length, 2);
   host.ws.close(); g.ws.close();
 });

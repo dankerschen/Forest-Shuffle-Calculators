@@ -2,6 +2,7 @@
 import { withSecret, signSession, userFromRequest, normalizeKey, userIdFromKey, KEY_RE, SESSION_DAYS } from './auth.js';
 import { Room } from './room.js';
 import { sync, deleteAccount, purgeOldTombstones } from './games.js';
+import { clientId, joinBlocked, noteMiss, createAllowed, purgeRate } from './limits.js';
 
 const MAX_BODY = 512 * 1024;
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no O/0/I/1/L
@@ -60,6 +61,7 @@ export default {
 
       // Live sessions: no account needed to create or join. The code is the only thing a guest needs.
       if (path === '/live' && request.method === 'POST') {
+        if (!(await createAllowed(env, clientId(request)))) return json({ error: 'Too many sessions from this address, try again later' }, 429, cors);
         const b = await readJson(request); if (b.error) return json({ error: b.error }, b.status, cors);
         for (let n = 0; n < 8; n++) {
           const code = Array.from(crypto.getRandomValues(new Uint8Array(4)), (x) => CODE_CHARS[x % CODE_CHARS.length]).join('');
@@ -73,7 +75,11 @@ export default {
       const lm = /^\/live\/([A-Za-z0-9]{4})$/.exec(path); if (lm) lm[1] = lm[1].toUpperCase();
       if (lm && request.method === 'GET') {
         if (request.headers.get('Upgrade') !== 'websocket') return json({ error: 'Expected a WebSocket' }, 426, cors);
-        return env.ROOMS.get(env.ROOMS.idFromName(lm[1])).fetch(request);
+        const who = clientId(request);
+        if (await joinBlocked(env, who)) return json({ error: 'Too many wrong codes, try again later' }, 429, cors);
+        const res = await env.ROOMS.get(env.ROOMS.idFromName(lm[1])).fetch(request);
+        if (res.status === 404) await noteMiss(env, who);   // a wrong or expired code counts against this address
+        return res;
       }
 
       const userId = await userFromRequest(env, request);
@@ -95,5 +101,5 @@ export default {
     }
   },
   // Daily cron (see wrangler.toml, optional): forget deletion markers older than 90 days.
-  async scheduled(_event, env) { await purgeOldTombstones(env); },
+  async scheduled(_event, env) { await purgeOldTombstones(env); await purgeRate(env); },
 };

@@ -108,7 +108,7 @@ The rebuild from a clean checkout was verified byte-identical to the last delive
   the server stores only its SHA-256 hash as the user id, plus our own signed 30-day session token. `POST /sync` merges
   game records in the `fs-history` format (last write by `savedAt` wins, deletion markers for 90 days). Details and deploy
   steps: `worker/README.md`; Dan's click-by-click guide: `worker/SETUP-IN-PLAIN-ENGLISH.md`.
-- Tests: `cd worker && npm install && npm test` (Miniflare, 16 tests, no Cloudflare account needed) and
+- Tests: `cd worker && npm install && npm test` (Miniflare, 30 tests, no Cloudflare account needed) and
   `npm run test:e2e` (the built page in Chromium against the real Worker; needs Playwright and a built page).
 - The sync UI is a "Sync across devices" section in the History screen (`shell_template.html`, script block `fsSync`). It
   exists only when `tools/sync_config.json` has an `apiUrl` (the build then writes `window.FS_SYNC`); otherwise it removes
@@ -122,7 +122,13 @@ The rebuild from a clean checkout was verified byte-identical to the last delive
   `shell_template.html`) holds the connection, polls the game's own localStorage key every 450 ms and sends changed seats; the games only
   expose `__fsLive.apply/focus` (`tools/b4_live.py`). A guest's earlier local game is stashed on join and restored on leave. Guests add themselves with "Add me as a player" (`add` message; the game's `__fsLive.blank(name)` builds the player); the host adopts new seats. The game tools have a "Live session" button (`LIVE_BTN` in `b4_live.py`, only when the page has `FS_SYNC`); the splash keeps one for joining.
   Tests: `worker/test/live.test.js` (Worker) and `worker/test/live-e2e.test.js` (two phones, all three games).
-- Not done: IP rate limiting on room creation, Dartmoor/Smoky checked only through the test (not on real phones). D1 database id is already in `worker/wrangler.toml`.
+- Live hardening (Dec 2026): `okSession`/`okPlayer` in `room.js` check every player (plain object, name string up to 100,
+  short optional id, Dartmoor needs a `state` object, 64 KB each) on create, seat, add and meta, so a guest cannot push
+  `null` or a string that every device then fails to load. `worker/src/limits.js` counts per address (`CF-Connecting-IP`,
+  table `rate` in D1, created on first use, so no migration): 20 wrong or expired codes per 10 minutes and 20 sessions
+  created per hour, answered with 429 (the page just shows its generic connection error). Fails open if D1 is down.
+  `LIVE_MISS_MAX` and `LIVE_CREATE_MAX` override the limits (the tests set them high; `test/live-limits.test.js` sets 3).
+- Not done: Dartmoor/Smoky checked only through the test (not on real phones). Codes are still 4 characters. D1 database id is already in `worker/wrangler.toml`.
 
 ## i18n (EN, FR, DE)
 
