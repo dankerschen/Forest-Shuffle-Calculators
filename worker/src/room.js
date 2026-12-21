@@ -3,7 +3,17 @@
 // in the create response. The room forgets itself 24 hours after its last change.
 const TTL_MS = 24 * 3600e3, MAX_JSON = 256 * 1024, MAX_PLAYERS = 30, RATE_N = 40, RATE_MS = 10000;
 
-const okSession = (s) => s && typeof s === 'object' && Array.isArray(s.players) && s.players.length >= 1 && s.players.length <= MAX_PLAYERS && JSON.stringify(s).length <= MAX_JSON;
+// Every player must look like something the games can load: a plain object with a short name, an optional short id, and
+// (Dartmoor) a state object. Without this a guest could send null or a string and every device would fail to apply it.
+const MAX_PLAYER_JSON = 64 * 1024;
+const okPlayer = (p, game) => !!p && typeof p === 'object' && !Array.isArray(p)
+  && typeof p.name === 'string' && p.name.length <= 100
+  && (p.id === undefined || (typeof p.id === 'string' && p.id.length <= 64))
+  && (game !== 'moor' || (!!p.state && typeof p.state === 'object' && !Array.isArray(p.state)))
+  && (p.cards === undefined || (!!p.cards && typeof p.cards === 'object' && !Array.isArray(p.cards)))
+  && JSON.stringify(p).length <= MAX_PLAYER_JSON;
+const okSession = (s, game) => !!s && typeof s === 'object' && Array.isArray(s.players) && s.players.length >= 1 && s.players.length <= MAX_PLAYERS
+  && s.players.every((p) => okPlayer(p, game)) && JSON.stringify(s).length <= MAX_JSON;
 const randomToken = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 export class Room {
@@ -17,7 +27,7 @@ export class Room {
     if (url.pathname === '/init' && request.method === 'POST') {
       if (await this.load()) return new Response('exists', { status: 409 });
       const b = await request.json();
-      if (!['forest', 'moor', 'smoky'].includes(b.game) || !okSession(b.session)) return new Response('bad', { status: 400 });
+      if (!['forest', 'moor', 'smoky'].includes(b.game) || !okSession(b.session, b.game)) return new Response('bad', { status: 400 });
       const hostToken = randomToken();
       this.room = { game: b.game, session: b.session, claims: {}, rev: 1, hostToken, created: Date.now() };
       await this.save();
@@ -62,7 +72,7 @@ export class Room {
       if (!Number.isInteger(i) || i < 0 || i >= room.session.players.length) return this.err(ws, 'seat');
       if (!a.host && room.claims[i] !== a.cid) return this.err(ws, 'notyours');
       const next = { ...room.session, players: room.session.players.slice() }; next.players[i] = m.player;
-      if (!okSession(next)) return this.err(ws, 'invalid');
+      if (!okSession(next, room.game)) return this.err(ws, 'invalid');
       room.session = next; room.rev++;
     } else if (m.t === 'claim') {
       const i = Number(m.i);
@@ -76,7 +86,7 @@ export class Room {
       // a guest adds their own player and sits down in it
       if (!m.player || typeof m.player !== 'object') return this.err(ws, 'invalid');
       const next = { ...room.session, players: [...room.session.players, m.player] };
-      if (!okSession(next)) return this.err(ws, 'full');
+      if (!okSession(next, room.game)) return this.err(ws, !okPlayer(m.player, room.game) ? 'invalid' : 'full');
       for (const k of Object.keys(room.claims)) if (room.claims[k] === a.cid && !a.host) delete room.claims[k];
       room.session = next; room.claims[next.players.length - 1] = a.cid; room.rev++;
     } else if (m.t === 'remove') {
@@ -89,7 +99,7 @@ export class Room {
       room.claims = claims; room.removed = { i, n: ((room.removed && room.removed.n) || 0) + 1 }; room.rev++;
     } else if (m.t === 'meta') {
       if (!a.host) return this.err(ws, 'notyours');
-      if (!okSession(m.session)) return this.err(ws, 'invalid');
+      if (!okSession(m.session, room.game)) return this.err(ws, 'invalid');
       // seats keep their people when the host removes or reorders players: follow the player ids where there are some
       const oldP = room.session.players, newP = m.session.players, claims = {};
       let gap = -1;   // players without ids: if exactly one was removed, find it where the lists first differ

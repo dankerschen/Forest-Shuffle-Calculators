@@ -24,7 +24,7 @@ const mf = new Miniflare({
   modules: true, scriptPath: new URL('../src/index.js', import.meta.url).pathname, modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
   modulesRoot: new URL('../src', import.meta.url).pathname, compatibilityDate: '2026-08-01', host: '127.0.0.1', port: API_PORT,
   d1Databases: { DB: 'live-e2e' }, durableObjects: { ROOMS: { className: 'Room', useSQLite: true } },
-  bindings: { ALLOWED_ORIGINS: ORIGIN },
+  bindings: { ALLOWED_ORIGINS: ORIGIN, LIVE_MISS_MAX: '100000', LIVE_CREATE_MAX: '100000' },
 });
 await mf.ready;
 const browser = await chromium.launch();
