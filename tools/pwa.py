@@ -19,35 +19,33 @@ def patch_shell(shell):
     shell = once(shell, '</style></head><body>', '</style>' + PWA_HEAD + '</head><body>', 'pwa head')
     return once(shell, '</script></body></html>', '</script>' + PWA_JS + '</body></html>', 'pwa register')
 
+
 def _icon(size, maskable=False):
-    """Square icon cut from the forest hero art. Maskable keeps the motif inside the safe zone."""
+    """Icon cut straight from the forest hero art (tools/art/hero_forest.jpg): the robin on the oak branch with
+    acorns, a 330 px square. Plain: rounded corners. Maskable: full bleed; robin and branch sit inside the
+    centre 80 %, so the platform's own mask can crop it."""
     src = Image.open(HERE + 'art/hero_forest.jpg').convert('RGB')
-    side = min(src.size)
-    x0 = (src.width - side) // 2
-    sq = src.crop((x0, 0, x0 + side, side))
+    cx, cy, half = 335, 225, 165
+    sq = src.crop((cx - half, cy - half, cx + half, cy + half)).resize((size, size), Image.LANCZOS)
     if maskable:
-        inner = int(size * 0.8)
-        im = Image.new('RGB', (size, size), (86, 107, 72))
-        sq = sq.resize((inner, inner), Image.LANCZOS)
-        im.paste(sq, ((size - inner) // 2,) * 2)
-        return im
-    im = sq.resize((size, size), Image.LANCZOS)
+        return sq
     mask = Image.new('L', (size, size), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, size - 1, size - 1), radius=size // 5, fill=255)
     out = Image.new('RGBA', (size, size), (0, 0, 0, 0))
-    out.paste(im, (0, 0), mask)
+    out.paste(sq, (0, 0), mask)
     return out
 
 def stamp(index_text):
     """Replace the build placeholder with a hash of the page (computed with the placeholder in place)."""
-    bid = hashlib.sha256(index_text.encode('utf-8')).hexdigest()[:8]
+    # the icon is part of the hash, so a new icon also replaces the copies cached by installed apps
+    bid = hashlib.sha256(index_text.encode('utf-8') + _icon(64).tobytes()).hexdigest()[:8]
     assert index_text.count('__FS_BUILD__') == 1
     return index_text.replace('__FS_BUILD__', bid), bid
 
 def write_pwa(bid):
     root = HERE + '../'
     def png(name, im):
-        # 256-colour palette keeps the 512 px icons small (photographic art is about 570 KB as truecolour)
+        # 256-colour palette keeps the 512 px icons small (photo as truecolour is several hundred KB)
         if im.mode == 'RGBA':
             im = im.quantize(256, method=Image.FASTOCTREE)
         else:

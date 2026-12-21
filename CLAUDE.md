@@ -3,7 +3,7 @@
 Owner: Dan Kerschen (dan@kerschen.lu), German teacher in Luxembourg. He plays Forest Shuffle and
 publishes this on **GitHub Pages**. The page is `index.html` (about 3.7 MB, fully self-contained, no external scripts, fonts or images).
 Since Dec 2026 it is also an installable, offline-capable app: the build writes `manifest.webmanifest`, `sw.js` and
-four icon PNGs next to it (`tools/pwa.py`). Dan lifted the one-file limit for that; the page itself stays one file. He writes in English; the page itself
+four icon PNGs next to it (`tools/pwa.py`; the icon is a crop of `art/hero_forest.jpg`: robin on the oak branch). Dan lifted the one-file limit for that; the page itself stays one file. He writes in English; the page itself
 is English, French and German.
 
 ## What it is
