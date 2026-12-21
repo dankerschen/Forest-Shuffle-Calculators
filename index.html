@@ -90,7 +90,7 @@ iframe{flex:1;width:100%;border:0;min-height:0}iframe[hidden]{display:none}
 #lp-seats li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
 #lp-seats li span:first-child{flex:1;font-weight:600;overflow-wrap:anywhere}
 .lp-st{font-size:13px;opacity:.8}
-</style><script>window.FS_BUILD='792a6dd8'</script><meta name="theme-color" content="#566b48"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Forest Shuffle"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body><script>window.FS_SYNC={"apiUrl": "https://forest-shuffle-calculators.dan-9d4.workers.dev"}</script>
+</style><script>window.FS_BUILD='b1ae994f'</script><meta name="theme-color" content="#566b48"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Forest Shuffle"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body><script>window.FS_SYNC={"apiUrl": "https://forest-shuffle-calculators.dan-9d4.workers.dev"}</script>
 <main id="splash" aria-labelledby="sp-title" hidden>
 <div class="sp-top"><div class="sp-lang" role="group" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="fr" lang="fr">FR</button><button type="button" data-l="de" lang="de">DE</button></div></div>
 <div class="sp-head"><p class="sp-eyebrow" data-t="eyebrow"></p><h1 id="sp-title" data-t="title"></h1><p data-t="prompt"></p></div>
@@ -2122,9 +2122,6 @@ function calculate(elementID, allowRecursion = true) {
         if (score &lt; 1) {
             score = &quot;&quot;;
         }
-        if (score) {
-            console.log(score_element, score);
-        }
         setContent(score_element, score);
     }
 
@@ -2307,7 +2304,6 @@ function scoreSubType(type, secondaryType = null) {
     if (secondaryType) {
         score += totalScores(&#x27;score-&#x27; + secondaryType);
     }
-    console.log(type);
     setContent(&#x27;total-score-&#x27; + type, score);
 }
 function countCategory(type) {
@@ -2340,7 +2336,6 @@ function countCategory(type) {
             + getTypeValues(&#x27;insect-side-&#x27;)
             + getTypeValues(&#x27;other-&#x27;);
     }
-    console.log(&quot;total-count-&quot; + type);
     setContent(&#x27;total-count-&#x27; + type, count);
 }
 function scoreDragonflies() {
@@ -2496,10 +2491,8 @@ function blanketbog() {
             if (!el.id.endsWith(&#x27;moor-blanketbog&#x27;)) {
                 var inBogs = getValue(el.id);
                 var plant = &#x27;plant-&#x27; + el.id.replace(&#x27;-blanketbog&#x27;, &#x27;&#x27;);
-                console.log(plant);
                 var plantScore = getValue(&#x27;score-&#x27; + plant);
                 var plantNumber = getValue(plant);
-                console.log(plant, plantScore, plantNumber, inBogs);
                 blanketBogScore += (plantScore / plantNumber) * inBogs;
             }
         }
@@ -2573,10 +2566,8 @@ function highCoastalHeath() {
                 if (!el.id.endsWith(&#x27;moor-highcoastalheath&#x27;)) {
                     var inHeaths = getValue(el.id);
                     var bird = &#x27;bird-top-&#x27; + el.id.replace(&#x27;-highcoastalheath&#x27;, &#x27;&#x27;);
-                    console.log(bird);
                     var birdScore = getValue(&#x27;score-&#x27; + bird);
                     var birdNumber = getValue(bird);
-                    console.log(bird, birdScore, birdNumber, inHeaths);
                     highCoastalHeathScore += (birdScore / birdNumber) * inHeaths;
                 }
             }

@@ -39,9 +39,6 @@ THEMEJS="""<script>(function(){var R=document.documentElement;function post(){tr
 addEventListener('message',function(e){if(e.source!==parent)return;var d=e.data;if(!d||(d.fsTheme!=='dark'&&d.fsTheme!=='light'))return;
  if(R.dataset.theme===d.fsTheme)return;var b=document.getElementById('theme')||document.getElementById('theme-toggle');if(b)b.click();else R.dataset.theme=d.fsTheme});
 new MutationObserver(post).observe(R,{attributes:true,attributeFilter:['data-theme']})})()</script>"""
-def switch(g):
-    items=[('forest','Forest',''),('moor','Dartmoor',''),('smoky','Smoky',' Mountains')]
-    return '<nav class="game-switch" aria-label="Choose game">'+''.join('<button type="button" data-g="%s"%s>%s%s</button>'%(k,' aria-current="page"' if k==g else '',n,('<span class="long">%s</span>'%x) if x else '') for k,n,x in items)+'</nav>'
 # Default player names ("Player 2") follow the page language; the i18n engine renames them on a language switch.
 DEFNAME_JS="<script>function fsDefName(n){return window.__fsDefName?window.__fsDefName(n):'Player '+n}</script>"
 PLAYER_HOOK={

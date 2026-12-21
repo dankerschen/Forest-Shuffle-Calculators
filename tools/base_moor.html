@@ -700,9 +700,6 @@ function calculate(elementID, allowRecursion = true) {
         if (score < 1) {
             score = "";
         }
-        if (score) {
-            console.log(score_element, score);
-        }
         setContent(score_element, score);
     }
 
@@ -885,7 +882,6 @@ function scoreSubType(type, secondaryType = null) {
     if (secondaryType) {
         score += totalScores('score-' + secondaryType);
     }
-    console.log(type);
     setContent('total-score-' + type, score);
 }
 function countCategory(type) {
@@ -918,7 +914,6 @@ function countCategory(type) {
             + getTypeValues('insect-side-')
             + getTypeValues('other-');
     }
-    console.log("total-count-" + type);
     setContent('total-count-' + type, count);
 }
 function scoreDragonflies() {
@@ -1074,10 +1069,8 @@ function blanketbog() {
             if (!el.id.endsWith('moor-blanketbog')) {
                 var inBogs = getValue(el.id);
                 var plant = 'plant-' + el.id.replace('-blanketbog', '');
-                console.log(plant);
                 var plantScore = getValue('score-' + plant);
                 var plantNumber = getValue(plant);
-                console.log(plant, plantScore, plantNumber, inBogs);
                 blanketBogScore += (plantScore / plantNumber) * inBogs;
             }
         }
@@ -1151,10 +1144,8 @@ function highCoastalHeath() {
                 if (!el.id.endsWith('moor-highcoastalheath')) {
                     var inHeaths = getValue(el.id);
                     var bird = 'bird-top-' + el.id.replace('-highcoastalheath', '');
-                    console.log(bird);
                     var birdScore = getValue('score-' + bird);
                     var birdNumber = getValue(bird);
-                    console.log(bird, birdScore, birdNumber, inHeaths);
                     highCoastalHeathScore += (birdScore / birdNumber) * inHeaths;
                 }
             }
