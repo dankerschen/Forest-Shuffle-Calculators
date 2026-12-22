@@ -55,6 +55,7 @@ python3 tools/tests/t_names.py    # default player names follow the language (ta
 python3 tools/tests/t_smoky9.py   # the nine late Smoky cards against the German appendix examples
 python3 tools/tests/t_promos.py   # Forest promo cards: scoring, box toggle, German names
 python3 tools/tests/t_moor_dp04.py  # Dartmoor DP04 Lambs / Willow Ptarmigan
+python3 tools/tests/t_symbols.py  # Alpine / Woodland Edge symbol tags (Blueberry, Capercaillie, five Exploration cards)
 python3 tools/tests/t_pwa.py      # manifest, icons, sw.js matches index.html, worker controls the page, offline reload works
 python3 tools/tests/t_history.py  # save from each game, update-not-duplicate, History screen, export/import, German
 python3 tools/tests/t_splash.py   # splash game chooser: shown, language, last played, deep links, phone + desktop
@@ -173,6 +174,11 @@ The rebuild from a clean checkout was verified byte-identical to the last delive
    Memorial Linden count as a Linden for the Linden majority (currently no)? Robber has no symbols set.
    Dartmoor DP04 added (`add_dp04` in `b4_moor.py`): Lambs 1 point as `hoof-lambs` (counts as a hoof), Willow
    Ptarmigan 3 points as `bird-side-willowptarmigan`; effects not scored. Smoky SP06-SP08 not added: no scoring known.
+
+7. Compared with other GitHub calculators (Dec 2026: soldag, garfix, ZiNNED; no second Smoky calculator exists): Smoky agrees on all 68
+   cards. Forest fixes: Blueberry and Capercaillie are Alpine cards (box and symbol), and Cardinal, Robin, Wild Tulip, Say's Firefly
+   and White Stork carry a Woodland Edge symbol (soldag, garfix). Still open: Exploration Elk scores 2 per Sapling/Birch/Douglas Fir
+   here and in soldag, but 3 in garfix; check the official Exploration appendix.
 
 ## Working agreement
 
