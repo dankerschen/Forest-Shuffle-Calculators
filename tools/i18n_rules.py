@@ -51,7 +51,7 @@ BODIES = {
  '1 per plant and tree': ('1 par plante et par arbre', '1 pro Pflanze und Baum'),
  '1 per plant, including itself': ('1 par plante, y compris cette carte', '1 pro Pflanze, einschließlich dieser Karte'),
  '1 per river (named and universal)': ('1 par rivière (nommée et universelle)', '1 pro Fluss (benannt und universell)'),
- '1 per river and fish; only on a stand-alone river': ('1 par rivière et par poisson ; uniquement sur une rivière isolée', '1 pro Fluss und Fisch; nur an einem einzelnen Fluss'),
+ '1 per river (named or universal) and fish; only played in a river': ('1 par rivière (nommée ou universelle) et par poisson ; uniquement dans une rivière', '1 pro Fluss (benannt oder universell) und Fisch; nur in einen Fluss'),
  '1 per stored cave card': ('1 par carte stockée dans la grotte', '1 pro gelagerter Höhlenkarte'),
  '1 per tree': ('1 par arbre', '1 pro Baum'),
  '2 per tree': ('2 par arbre', '2 pro Baum'),
