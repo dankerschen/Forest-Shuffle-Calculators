@@ -40,7 +40,7 @@ BODIES = {
  'No points; choose the host for each bee': ('Aucun point ; choisissez l’hôte de chaque abeille', 'Keine Punkte; wähle den Wirt für jede Biene'),
  # ---- Smoky Mountains ----------------------------------------------------------------
  '0 points; count cave cards separately': ('0 point ; comptez les cartes de la grotte séparément', '0 Punkte; Höhlenkarten separat zählen'),
- '0 points; counts as a river': ('0 point ; compte comme une rivière', '0 Punkte; zählt als Fluss'),
+ '0 points; counts as a river. Add every universal river printed on your trees': ('0 point ; compte comme une rivière. Ajoutez chaque rivière universelle imprimée sur vos arbres', '0 Punkte; zählt als Fluss. Trage jeden universellen Fluss ein, der auf deinen Bäumen aufgedruckt ist'),
  '0 points; four fish slots': ('0 point ; quatre emplacements de poissons', '0 Punkte; vier Fischplätze'),
  '0 points; gameplay effect only': ('0 point ; effet de jeu uniquement', '0 Punkte; nur Spieleffekt'),
  '1 per bird, including itself': ('1 par oiseau, y compris cette carte', '1 pro Vogel, einschließlich dieser Karte'),
@@ -51,7 +51,7 @@ BODIES = {
  '1 per plant and tree': ('1 par plante et par arbre', '1 pro Pflanze und Baum'),
  '1 per plant, including itself': ('1 par plante, y compris cette carte', '1 pro Pflanze, einschließlich dieser Karte'),
  '1 per river (named and universal)': ('1 par rivière (nommée et universelle)', '1 pro Fluss (benannt und universell)'),
- '1 per river and fish; only on a stand-alone river': ('1 par rivière et par poisson ; uniquement sur une rivière isolée', '1 pro Fluss und Fisch; nur an einem einzelnen Fluss'),
+ '1 per river and fish, universal rivers too (add them under Rivers); only played in a river': ('1 par rivière et par poisson, rivières universelles comprises (à ajouter sous Rivières) ; uniquement dans une rivière', '1 pro Fluss und Fisch, auch universelle Flüsse (unter Flüsse eintragen); nur in einen Fluss'),
  '1 per stored cave card': ('1 par carte stockée dans la grotte', '1 pro gelagerter Höhlenkarte'),
  '1 per tree': ('1 par arbre', '1 pro Baum'),
  '2 per tree': ('2 par arbre', '2 pro Baum'),
